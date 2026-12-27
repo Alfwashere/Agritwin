@@ -1,4 +1,10 @@
 """Policy evaluation on the twin. Works with any object exposing predict(obs)->action."""
+import sys
+from pathlib import Path
+
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import pandas as pd
 from digital_twin.farm_environment import FarmDigitalTwin
 

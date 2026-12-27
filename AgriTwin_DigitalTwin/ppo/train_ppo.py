@@ -1,5 +1,11 @@
 """Train PPO on the FarmDigitalTwin. Usage: python -m ppo.train_ppo [timesteps] [seed]"""
 import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(ROOT))
+
 import pandas as pd
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
@@ -18,8 +24,10 @@ class RewardLog(BaseCallback):
         return True
 
 
-def train(timesteps=100_000, seed=0, out="results"):
-    env = Monitor(FarmDigitalTwin(WeatherModel(load_rl_data())))
+def train(timesteps=100_000, seed=0, out=ROOT / "results"):
+    data = load_rl_data(ROOT / "dataset" / "AgriTwin_Sample_Dataset.xlsx")
+    env = Monitor(FarmDigitalTwin(WeatherModel(data)))
+    Path(out).mkdir(parents=True, exist_ok=True)
     cb = RewardLog()
     model = PPO("MlpPolicy", env, seed=seed, verbose=0, n_steps=512, batch_size=64,
                 learning_rate=3e-4, gamma=0.99)

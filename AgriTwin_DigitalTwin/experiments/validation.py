@@ -1,5 +1,12 @@
 """Phase 5: unit scenarios + replay of the 160 recorded transitions.
 Runs without gymnasium. Usage: python -m experiments.validation"""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(ROOT))
+
 import numpy as np
 import pandas as pd
 from digital_twin.soil_water_model import SoilWaterParams, water_balance, evapotranspiration
@@ -24,7 +31,8 @@ def scenario_tests():
 
 
 def replay(df=None):
-    df = load_rl_data() if df is None else df
+    if df is None:
+        df = load_rl_data(ROOT / "dataset" / "AgriTwin_Sample_Dataset.xlsx")
     sim, drn = [], []
     for row in df.itertuples():
         et = row.estimated_evapotranspiration_mm  # use recorded ET to isolate the balance rule
