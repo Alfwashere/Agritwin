@@ -1,0 +1,2 @@
+# Preserve the byte-level hashes of the Phase 1 snapshot across checkouts.
+AgriTwin_DigitalTwin/results/legacy/** -text
