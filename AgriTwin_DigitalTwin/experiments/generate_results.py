@@ -1,6 +1,13 @@
 """Phase 7: compare policies, save tables and figures into results/.
 PPO is included automatically if results/ppo_seed*.zip exist."""
 import glob
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(ROOT))
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -9,7 +16,7 @@ from digital_twin.weather_model import load_rl_data, WeatherModel
 from ppo.baseline import RuleBased, NoIrrigation, RandomPolicy, AlwaysMedium
 from ppo.evaluate_ppo import run_policy, summarise
 
-OUT = "results"
+OUT = ROOT / "results"
 
 
 def load_ppo_policies():
@@ -22,7 +29,8 @@ def load_ppo_policies():
 
 
 def main(n_episodes=200):
-    weather = WeatherModel(load_rl_data())
+    weather = WeatherModel(load_rl_data(ROOT / "dataset" / "AgriTwin_Sample_Dataset.xlsx"))
+    OUT.mkdir(exist_ok=True)
     policies = [NoIrrigation(), AlwaysMedium(), RandomPolicy(), RuleBased()] + load_ppo_policies()
     df = pd.concat([run_policy(p, weather, n_episodes) for p in policies], ignore_index=True)
     df.to_csv(f"{OUT}/evaluation_steps.csv", index=False)

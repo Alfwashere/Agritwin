@@ -3,9 +3,14 @@ import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
 
-from .soil_water_model import (SoilWaterParams, ACTION_MM, evapotranspiration,
-                               water_balance, reward as reward_fn)
-from .weather_model import WeatherModel
+if __package__:
+    from .soil_water_model import (SoilWaterParams, ACTION_MM, evapotranspiration,
+                                   water_balance, reward as reward_fn)
+    from .weather_model import WeatherModel
+else:  # Running this file directly in an editor or terminal.
+    from soil_water_model import (SoilWaterParams, ACTION_MM, evapotranspiration,
+                                  water_balance, reward as reward_fn)
+    from weather_model import WeatherModel
 
 
 class FarmDigitalTwin(gym.Env):
