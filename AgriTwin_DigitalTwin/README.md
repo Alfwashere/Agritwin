@@ -67,3 +67,37 @@ measurements are imputed. Load only trusted Joblib files.
 
     from classifier.predict import predict
     labels = predict(observations)
+
+## Batch 5 classifier explanations
+
+From AgriTwin_DigitalTwin, install requirements.txt and run the following
+with the matching trained soft-voting bundle and workbook.
+
+    python -m classifier.explainability
+
+The command checks the workbook hash and source. It explains the final
+classifier on its training rows. It samples up to 32 training records
+using the saved seed. Exact SHAP evaluates subsets of eight measurements
+against this background through the full ensemble predict_proba function.
+The base value is the mean background probability for the named class.
+Signed contributions are in probability units, so +0.05 means +5 percentage
+points. Their sum plus the base must match the uncalibrated probability
+within 1e-8 for every row and class.
+
+Under results/<source>/classifier/shap/, global_importance.csv ranks mean
+absolute contributions separately for each class. Each summary dot is one
+row. Its horizontal position is the signed contribution and its color
+shows the feature value. Bar plots show average absolute size.
+local_contributions.csv includes all eight signed terms for every class.
+explanations.txt describes the two largest terms for each predicted class.
+waterfall.png explains the first row's predicted class. To explain other
+observations in canonical units, use the following from Python.
+
+    from classifier.explainability import load_training, explain
+    model, training, metadata = load_training()
+    values, background = explain(model, training, observations, metadata["seed"])
+
+Sample-data, simulation-based explanations describe the fitted classifier
+and its synthetic labels. They depend on the background selection. Masking
+can combine correlated measurements in unrealistic ways. These explanations
+do not establish biological causes or performance on new farms.

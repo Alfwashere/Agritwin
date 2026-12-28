@@ -3,3 +3,5 @@ agritwin/
 __pycache__/
 *.pyc
 *.db
+.pytest-run-*/
+.pytest_cache/

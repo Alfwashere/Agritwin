@@ -111,3 +111,51 @@ install or later-phase calibration and explanations.
 The illustrative rule's exact formula is unspecified. Agreement with these
 synthetic labels cannot establish field performance. Only eight farm IDs
 were available. Repeated runs replace classifier artifacts within a source.
+
+## Batch 3 follow-up | Windows pytest permissions
+
+* Changed root conftest.py, pytest.ini, .gitignore and this log. Each run
+  gets a fresh temporary directory with cleanup. Disabled pytest disk caching.
+* Get-Content on the supplied transcript identified five WinError 5 setup
+  errors and two cache warnings. From AgriTwin_DigitalTwin, running
+  ..\.venv\Scripts\python -m pytest -v outside the sandbox passed all
+  10 tests in 15.35 seconds without warnings. git diff --check passed.
+* Not tested with other Windows accounts or explicit --basetemp overrides.
+* Existing inaccessible directories remain untouched. Cache-dependent
+  options such as --last-failed are unavailable with this configuration.
+
+## Batch 5 | Phase 4 classifier explanations
+
+### Files changed
+
+Added AgriTwin_DigitalTwin/classifier/explainability.py and
+tests/test_explainability.py. Updated README.md, requirements.txt and this
+log. Generated results/sample/classifier/shap/ with global_importance.csv,
+local_contributions.csv, explanations.txt, per-class summary and bar PNGs
+and waterfall.png for AGT-0104 (Low). Saved models were unchanged.
+
+### Commands and outcomes
+
+* Get-Content and git status inspected the existing model contract and
+  metadata. Virtual environment python -m pip install shap
+  --disable-pip-version-check --no-cache-dir installed SHAP 0.54.1.
+  python -m pip check and git diff --check passed.
+* python -m classifier.explainability ran twice. Exact model-agnostic SHAP
+  used 32 seeded final-training rows and verified all 540 uncalibrated
+  soft-voting probabilities across 180 sample-data, simulation-based rows.
+  Matplotlib could not persist its user font cache but saved all plots.
+* python -m pytest -q --tb=short initially had 11 passes and one failure
+  for generic SHAP output names. After binding names to model.classes_,
+  all 12 passed, including held-out farm additivity and background checks.
+* Inline Python verified seven PNGs and all 540 exported sums. Maximum
+  absolute reconstruction error was 1.23e-15 or less. Inspected waterfall.
+
+### Not tested
+
+No real institutional workbook, independent field validation or fresh install.
+
+### Open problems
+
+These are in-sample model descriptions with synthetic labels. Background
+choice and masking correlated measurements can affect contributions.
+No causal conclusions follow.
