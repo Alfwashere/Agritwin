@@ -7,6 +7,7 @@ if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(ROOT))
 
 import pandas as pd
+from config import RESULTS, MODELS
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.callbacks import BaseCallback
@@ -24,15 +25,17 @@ class RewardLog(BaseCallback):
         return True
 
 
-def train(timesteps=100_000, seed=0, out=ROOT / "results"):
-    data = load_rl_data(ROOT / "dataset" / "AgriTwin_Sample_Dataset.xlsx")
+def train(timesteps=100_000, seed=0, out=RESULTS, model_dir=MODELS):
+    data = load_rl_data()
+    print(f"{data.attrs['source']}-data, simulation-based | SHA-256 {data.attrs['sha256']}")
     env = Monitor(FarmDigitalTwin(WeatherModel(data)))
     Path(out).mkdir(parents=True, exist_ok=True)
     cb = RewardLog()
     model = PPO("MlpPolicy", env, seed=seed, verbose=0, n_steps=512, batch_size=64,
                 learning_rate=3e-4, gamma=0.99)
     model.learn(timesteps, callback=cb)
-    model.save(f"{out}/ppo_seed{seed}")
+    Path(model_dir).mkdir(parents=True, exist_ok=True)
+    model.save(f"{model_dir}/ppo_seed{seed}")
     pd.DataFrame(cb.rows, columns=["timestep", "episode_reward"]).to_csv(
         f"{out}/train_curve_seed{seed}.csv", index=False)
     return model

@@ -1,5 +1,5 @@
 """Phase 7: compare policies, save tables and figures into results/.
-PPO is included automatically if results/ppo_seed*.zip exist."""
+PPO is included automatically if models/<source>/ppo_seed*.zip exist."""
 import glob
 import sys
 from pathlib import Path
@@ -16,11 +16,11 @@ from digital_twin.weather_model import load_rl_data, WeatherModel
 from ppo.baseline import RuleBased, NoIrrigation, RandomPolicy, AlwaysMedium
 from ppo.evaluate_ppo import run_policy, summarise
 
-OUT = ROOT / "results"
+from config import RESULTS as OUT, MODELS
 
 
 def load_ppo_policies():
-    paths = sorted(glob.glob(f"{OUT}/ppo_seed*.zip"))
+    paths = sorted(glob.glob(f"{MODELS}/ppo_seed*.zip"))
     if not paths:
         return []
     from stable_baselines3 import PPO
@@ -29,8 +29,10 @@ def load_ppo_policies():
 
 
 def main(n_episodes=200):
-    weather = WeatherModel(load_rl_data(ROOT / "dataset" / "AgriTwin_Sample_Dataset.xlsx"))
-    OUT.mkdir(exist_ok=True)
+    data = load_rl_data()
+    print(f"{data.attrs['source']}-data, simulation-based | SHA-256 {data.attrs['sha256']}")
+    weather = WeatherModel(data)
+    OUT.mkdir(parents=True, exist_ok=True)
     policies = [NoIrrigation(), AlwaysMedium(), RandomPolicy(), RuleBased()] + load_ppo_policies()
     df = pd.concat([run_policy(p, weather, n_episodes) for p in policies], ignore_index=True)
     df.to_csv(f"{OUT}/evaluation_steps.csv", index=False)

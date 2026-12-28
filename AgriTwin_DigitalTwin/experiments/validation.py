@@ -32,7 +32,7 @@ def scenario_tests():
 
 def replay(df=None):
     if df is None:
-        df = load_rl_data(ROOT / "dataset" / "AgriTwin_Sample_Dataset.xlsx")
+        df = load_rl_data()
     sim, drn = [], []
     for row in df.itertuples():
         et = row.estimated_evapotranspiration_mm  # use recorded ET to isolate the balance rule
@@ -58,7 +58,9 @@ def main():
     print("Scenario tests")
     for k, v in scenario_tests().items():
         print(f"  [{'PASS' if v else 'FAIL'}] {k}")
-    df = replay()
+    data = load_rl_data()
+    print(f"{data.attrs['source']}-data, simulation-based | SHA-256 {data.attrs['sha256']}")
+    df = replay(data)
     n = len(df)
     print(f"\nReplay of {n} recorded transitions (tolerance 0.011 mm, rounding)")
     print(f"  Storage match (capped model): {(df.err_storage.abs() < 0.011).sum()}/{n}, max |err| {df.err_storage.abs().max():.3f} mm")

@@ -27,3 +27,47 @@ No fresh dependency installation, PPO retraining, figure regeneration, independe
 ### Open problems
 
 The same sample informed the dynamics, reward and weather pool. Reported losses omit overflow. PPO irrigated on 11/4,800 simulated decisions and the objective penalizes every irrigation action immediately. No independent evidence supports real-world effectiveness. The existing validation verdict omits several checks. See the audit for details.
+
+## Batch 2 | Phase 11 foundations | 2026-12-28
+
+### Files changed
+
+Added AgriTwin_DigitalTwin/config.py, dataset/__init__.py,
+dataset/Data_Collection_Template.xlsx, tests/test_dataset.py,
+requirements-dev.txt and root pytest.ini. Updated README.md,
+digital_twin/weather_model.py, experiments/{validation,generate_results}.py,
+ppo/train_ppo.py and this log. Created results/{sample,real} and
+models/{sample,real} with .gitkeep files. Moved nine active sample result
+files and three sample PPO archives into their corresponding sample folders.
+Left results/legacy/ untouched.
+
+### Commands and outcomes
+
+* PowerShell Get-Content, Get-ChildItem, git status --short, git ls-files,
+  git grep, rg and inline virtual-environment Python inspected source and
+  workbook schemas. Inline Python and PowerShell created files, moved active
+  artifacts and checked both sample sheets (180 classifier rows, 160 transitions).
+* python -m pytest --version found no pytest. Initial pip install was network
+  blocked. The approved .venv/Scripts/python -m pip install pytest
+  --disable-pip-version-check installed 9.2.0.
+* python -m pytest -q --tb=short passed six tests. Replacing deprecated
+  ExcelFile.parse with pd.read_excel cleared 29 warnings on rerun.
+* python main.py validate passed twice from the project or via its root-relative
+  path. Sample-data, simulation-based results matched eight scenarios and
+  160/160 rows each for storage and drainage.
+* Inline Python importing train and calling load_ppo_policies exposed an
+  indentation error. After correction all three sample models loaded.
+  Matplotlib could not persist its user font cache. git diff --check passed.
+
+### Not tested
+
+No verified real workbook, physical measurements, Excel desktop UI, fresh
+environment installation, PPO retraining or result regeneration.
+
+### Open problems
+
+Source and units depend on provider declarations. Temperature screening
+bounds are assumptions. Sequence continuity needs independent review.
+File SHA-256 is attached to loaded frames and printed by scripts. Changing
+files within one source does not automatically invalidate earlier models.
+Dynamics remain sample-derived.

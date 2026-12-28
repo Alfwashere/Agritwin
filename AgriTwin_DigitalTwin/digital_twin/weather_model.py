@@ -1,10 +1,7 @@
 """Stochastic weather generator that resamples the dataset's empirical values."""
 import numpy as np
 import pandas as pd
-
-
-def load_rl_data(path="dataset/AgriTwin_Sample_Dataset.xlsx"):
-    return pd.read_excel(path, sheet_name="DigitalTwin_RL_Data")
+from dataset import load_rl_data
 
 
 class WeatherModel:

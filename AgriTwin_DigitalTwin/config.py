@@ -1,0 +1,19 @@
+"""Workbook settings. Relative paths start at the project directory."""
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SAMPLE = ROOT / "dataset" / "AgriTwin_Sample_Dataset.xlsx"
+DATA_PATH = ROOT / os.getenv("AGRITWIN_DATASET", str(SAMPLE))
+SOURCE = os.getenv("AGRITWIN_SOURCE", "sample")
+COLUMN_MAP = {}  # incoming header -> canonical field
+UNITS = {}  # canonical field -> declared unit when absent from Data_Dictionary
+
+
+def output_dirs(source):
+    if source not in ("sample", "real"):
+        raise ValueError("Source must be sample or real")
+    return ROOT / "results" / source, ROOT / "models" / source
+
+
+RESULTS, MODELS = output_dirs(SOURCE)
