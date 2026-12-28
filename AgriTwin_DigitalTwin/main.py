@@ -1,4 +1,4 @@
-"""python main.py validate | train [timesteps] [seed] | results"""
+"""python main.py validate | train [timesteps] [seed] | results | train_classifier"""
 import sys
 
 cmd = sys.argv[1] if len(sys.argv) > 1 else "validate"
@@ -8,6 +8,9 @@ elif cmd == "train":
     from ppo.train_ppo import train
     train(int(sys.argv[2]) if len(sys.argv) > 2 else 100_000,
           int(sys.argv[3]) if len(sys.argv) > 3 else 0)
+elif cmd == "train_classifier":
+    from classifier.train_classifier import main
+    main()
 elif cmd == "results":
     from experiments.generate_results import main; main()
 else:

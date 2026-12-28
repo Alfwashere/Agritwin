@@ -71,3 +71,43 @@ bounds are assumptions. Sequence continuity needs independent review.
 File SHA-256 is attached to loaded frames and printed by scripts. Changing
 files within one source does not automatically invalidate earlier models.
 Dynamics remain sample-derived.
+
+## Batch 3 | Phase 2 classifier | 2026-12-28
+
+### Files changed
+
+Added classifier/{__init__,train_classifier,evaluate_classifier,predict}.py,
+tests/test_classifier.py, models/sample/classifier/{random_forest,gradient_boosting,soft_voting}.joblib
+and results/sample/classifier/{out_of_fold.csv,per_fold.csv,metadata.json}
+under AgriTwin_DigitalTwin. Updated dataset/__init__.py, main.py,
+requirements.txt, README.md and docs/PROGRESS.md.
+
+### Commands and outcomes
+
+* Get-Content, git grep, git status, git diff, pip show and inline Python
+  inspected the spec, workbook, farm counts and environment. The sample
+  dictionary explicitly identifies synthetic rule-generated labels.
+* Virtual environment python -m pip install scikit-learn joblib
+  --disable-pip-version-check installed scikit-learn 1.10.0 and Joblib
+  1.6.0 with dependencies. python -m pip check and git diff --check passed.
+* python -m pytest -q --tb=short passed all 10 tests.
+* python AgriTwin_DigitalTwin/main.py train_classifier completed eight
+  held-out farms with three-way grouped inner tuning and final full-data
+  refits. Sample-data, simulation-based mean farm accuracy and macro F1
+  were 0.821820 and 0.815131 for RF, 0.834629 and 0.833840 for GB,
+  0.841617 and 0.836656 for equal-weight soft voting.
+* Inline Python matched all 180 out-of-fold records to the workbook and
+  recomputed all 24 fold scores. A wildcard import shadowed the prediction
+  function in the verification command. With explicit imports all three
+  saved bundles matched the metadata and hash and predicted 180 rows each.
+
+### Not tested
+
+No real institutional data, independent field labels, fresh environment
+install or later-phase calibration and explanations.
+
+### Open problems
+
+The illustrative rule's exact formula is unspecified. Agreement with these
+synthetic labels cannot establish field performance. Only eight farm IDs
+were available. Repeated runs replace classifier artifacts within a source.

@@ -39,7 +39,7 @@ class DatasetError(ValueError):
         super().__init__(str(report))
 
 
-def validate(frame, sheet, units):
+def validate(frame, sheet, units, *, fields=None):
     """Normalize numeric cells in place and return all detected issues."""
     report = {"schema": [], "units": {}, "missing": {}, "invalid": {}, "duplicates": []}
     if frame.empty:
@@ -52,6 +52,8 @@ def validate(frame, sheet, units):
         return (np.flatnonzero(mask) + 2).tolist()
 
     for name, unit in SCHEMA[sheet].items():
+        if fields is not None and name not in fields:
+            continue
         optional = name == "simulated_reward"
         if name not in frame:
             if not optional:
@@ -85,7 +87,8 @@ def validate(frame, sheet, units):
     return report
 
 
-def load_dataset(sheet=CLASSIFIER, path=None, *, source=None, column_map=None, units=None):
+def load_dataset(sheet=CLASSIFIER, path=None, *, source=None, column_map=None, units=None,
+                 allow_missing_features=False):
     source = config.SOURCE if source is None else source
     config.output_dirs(source)
     path = config.DATA_PATH if path is None else config.ROOT / path
@@ -95,6 +98,7 @@ def load_dataset(sheet=CLASSIFIER, path=None, *, source=None, column_map=None, u
         raise ValueError("The sample workbook cannot be marked real")
     mapping = config.COLUMN_MAP if column_map is None else column_map
     declared = dict(config.UNITS if units is None else units)
+    label_note = None
     with pd.ExcelFile(BytesIO(data), engine="openpyxl") as book:
         if sheet not in SCHEMA or sheet not in book.sheet_names:
             raise DatasetError({"schema": [f"Unknown or missing sheet {sheet}"]})
@@ -107,15 +111,25 @@ def load_dataset(sheet=CLASSIFIER, path=None, *, source=None, column_map=None, u
             dictionary = pd.read_excel(book, "Data_Dictionary")
             if not {"field", "unit"}.issubset(dictionary):
                 raise DatasetError({"schema": ["Dictionary requires field and unit"]})
+            if sheet == CLASSIFIER and "meaning" in dictionary:
+                notes = dictionary.loc[dictionary["field"] == "crop_stress_label", "meaning"].dropna()
+                if not notes.empty:
+                    label_note = str(notes.iloc[0])
             for key, unit in dictionary[["field", "unit"]].itertuples(index=False, name=None):
                 key = mapping.get(key, key)
                 if key in SCHEMA[sheet] and key in declared and declared[key] != unit:
                     raise DatasetError({"units": {key: "Conflicting unit declarations"}})
                 declared[key] = unit
     report = validate(frame, sheet, declared)
+    if sheet == CLASSIFIER and allow_missing_features:
+        for name in list(report["missing"]):
+            if SCHEMA[sheet][name] in RANGES:
+                del report["missing"][name]
     if any(report.values()):
         raise DatasetError(report)
     frame.attrs.update(source=source, sha256=version, path=str(path), sheet=sheet)
+    if label_note:
+        frame.attrs["label_note"] = label_note
     return frame
 
 
