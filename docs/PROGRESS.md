@@ -438,3 +438,64 @@ validation and field savings are marked not available. The labels are
 synthetic and moisture transfer is hypothetical. Sensitivity describes
 model behavior only. Exact SHAP made the full command take about 12
 minutes on this machine.
+
+## Batch 10 | Phase 8 part 1 | Manual dashboard and SQLite
+
+### Files changed
+
+In AgriTwin_DigitalTwin, added app.py, .streamlit/config.toml,
+dashboard/{__init__,common,entry,overview,stress}.py, database/{__init__,store}.py,
+tests/test_database.py and tests/test_dashboard.py. Extended config.py,
+integrated_predict.py, requirements.txt and README.md. Updated this log.
+The three pages use manual entries and integrated predictions stored in
+local SQLite. Tests and browser checks used separate temporary databases.
+No changes to trained models or results/legacy.
+
+### Commands and outcomes
+
+* Get-Content, Get-ChildItem, git status and git diff inspected the existing
+  integration, tests, settings and changes. The scoped
+  `git diff --check -- AgriTwin_DigitalTwin docs` passed with line-ending
+  notices. The repository-wide check reported an unrelated whitespace-only
+  edit on line 13 of root conftest.py, which was left untouched.
+* Virtual-environment `python -m pip show streamlit plotly` found neither.
+  After a sandbox network denial, `python -m pip install streamlit plotly`
+  succeeded with approval. Streamlit 1.69.0 and Plotly 7.3.0 were installed.
+  `python -m pip check` reported no broken requirements.
+* Inline Python read the sample schema and SQLite version. Two initial
+  AppTest probes stalled on the Windows asyncio local socket pair in the
+  sandbox, confirmed with faulthandler. Stopped only those probes and
+  removed their two empty temporary directories. Approved AppTest runs
+  outside the sandbox completed the sample workflow.
+* From the repository root, `.venv/Scripts/python.exe -B -m pytest -q
+  --tb=short AgriTwin_DigitalTwin/tests/test_database.py
+  AgriTwin_DigitalTwin/tests/test_dashboard.py` passed all five tests
+  initially and again after final display adjustments. The full
+  `.venv/Scripts/python.exe -B -m pytest -q --tb=short` passed 79 tests
+  before those adjustments. Checks included empty states, reset, units,
+  invalid submissions, manual and sample analysis, timestamps and versions,
+  range warnings and isolation of hypothetical soil comparisons.
+* Installed playwright-core with npm.cmd in a Windows temporary folder
+  after a sandbox download denial. Inline Node and headless Edge launched
+  `python -B -m streamlit run` on localhost with a temporary database
+  wrapper calling app.main. Checked all three pages at desktop width and
+  Overview at 390 px. Adjusted the form, header and chart margins. One
+  intermediate browser disconnect logged WinError 10054 during shutdown.
+  The final run completed cleanly and confirmed readable chart axes.
+
+### Not tested
+
+No independent field validation, institutional data, full PPO policy,
+multi-user deployment or physical mobile device tests. No later pages
+were added.
+
+### Open problems
+
+All results remain sample-data, simulation-based. The available smoke
+policy only exercises the pipeline. The workbook has no soil-test source,
+so sample loads default to Estimate with the workbook record ID retained.
+The overview reads the latest saved analysis in the shared local database.
+The soil comparison holds observed moisture and weather fixed and uses
+zero irrigation. Training limits provide extrapolation warnings only.
+Institutional reference ranges remain unset. First inference can take
+time to load the models and compute SHAP.

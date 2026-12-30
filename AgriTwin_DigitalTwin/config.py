@@ -17,6 +17,7 @@ def output_dirs(source):
 
 
 RESULTS, MODELS = output_dirs(SOURCE)
+DATABASE_PATH = ROOT / "database" / f"agritwin_{SOURCE}.db"
 
 # Optional institution-supplied inclusive (lower, upper) bounds by soil
 # feature name in workbook units. Used only for descriptive warnings.

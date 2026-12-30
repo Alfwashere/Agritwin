@@ -7,6 +7,40 @@
 Parameters are inferred from the sample workbook, not from agronomic references.
 The results command uses the Phase 6 PPO runs. See the report instructions below.
 
+## Batch 10 dashboard
+
+From the repository root in PowerShell, use the project environment. Launch
+from the project directory so Streamlit loads the local theme.
+
+    .\.venv\Scripts\python.exe -m pip install -r AgriTwin_DigitalTwin\requirements.txt
+    Set-Location AgriTwin_DigitalTwin
+    ..\.venv\Scripts\python.exe -m streamlit run app.py
+
+Overview and Crop-Stress Analysis start empty. In Farm Data Entry, enter
+one observation by hand or choose **Load sample**. The example starts with
+**Estimate** because its soil-test provenance is unknown. Its record ID
+stays attached even if you edit the values. For manual entry, choose the
+source that applies to N, P, K and pH. **Reset** clears the form. **Analyse**
+runs the integrated models and saves a new record. Initial storage and
+effective rainfall are optional. Blank fields use midpoint storage and
+the entered rainfall for the water simulation.
+
+Overview shows the latest saved analysis and five recent observations.
+Crop-Stress Analysis shows individual predictions, raw and calibrated
+probabilities and local SHAP contributions. Its hypothetical soil comparison
+keeps moisture and weather fixed and uses zero irrigation. Saving a comparison
+creates a separate scenario linked to the original observation. It cannot
+change the soil cards. Range warnings describe model extrapolation or the
+optional supplied reference ranges in config.py. The sample-data,
+simulation-based results have no independent field validation.
+
+SQLite stores records locally in `database/agritwin_sample.db`. Observation
+dates and analysis timestamps (UTC) are separate. Each analysis records
+the workbook SHA-256 and a combined fingerprint of the ensemble, calibration
+and PPO artifacts. The app uses the existing sample integration and needs
+the corresponding saved models. All users of the same local database see
+its latest saved record. Keep the database private.
+
 ## Batch 9 research results
 
 Run `python main.py results` from this directory. Each run creates a fresh

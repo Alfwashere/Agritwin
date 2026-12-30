@@ -1,19 +1,31 @@
 """Manual sample-data stress assessment and independent irrigation simulation."""
+from hashlib import sha256
 from math import isclose, isfinite
 from numbers import Real
 from pathlib import Path
 
 import pandas as pd
-from stable_baselines3 import PPO
 
 import config
 from classifier import FEATURES
-from dataset import CLASSIFIER, LABELS, SCHEMA, load_rl_data
+from dataset import CLASSIFIER, LABELS, SCHEMA, load_dataset, load_rl_data
 from digital_twin.nutrients import SOIL_FIELDS
 from digital_twin.soil_water_model import ACTION_MM, storage_to_moisture
-from digital_twin.whatif import (ADVICE, INTERPRETATION, WhatIf, effective_rainfall,
-                                validated_observation)
-from ppo.irrigation import IrrigationTwin
+
+
+def sample_observation():
+    """Return a workbook example for the form, without its stress label."""
+    row = load_dataset(path=config.SAMPLE, source="sample").iloc[0]
+    return row[["farm_id", "observation_date", "record_id", *FEATURES]].to_dict()
+
+
+def _model_version(policy_path):
+    """Identify the actual fitted ensemble, calibration and irrigation policy together."""
+    folder = config.MODELS / "classifier"
+    digest = sha256()
+    for path in (folder / "soft_voting.joblib", folder / "soft_voting_calibrator.joblib", policy_path):
+        digest.update(sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
 
 
 def _policy_path():
@@ -48,6 +60,8 @@ def _check_models(analysis, policy, twin):
 
 def _assessment(row, classes):
     """Translate one Batch 6B row into JSON-safe fields, preserving missing scores."""
+    from digital_twin.whatif import ADVICE
+
     values = row.to_dict()
     def number(key):
         return None if pd.isna(values[key]) else float(values[key])
@@ -85,6 +99,11 @@ def _assessment(row, classes):
 def what_if(observation, *, edits=None, irrigation_mm=None, initial_storage_mm=None,
             effective_rainfall_mm=None, moisture_limits=(0, 100), ppo_path=None):
     """Return original and hypothetical assessments. None uses PPO, zero means no water."""
+    # Loading a sample for the entry form does not need torch or SHAP.
+    from stable_baselines3 import PPO
+    from digital_twin.whatif import INTERPRETATION, WhatIf, effective_rainfall, validated_observation
+    from ppo.irrigation import IrrigationTwin
+
     observed = validated_observation(observation)
     rain = effective_rainfall(observed["rainfall_mm"], effective_rainfall_mm)
     twin = IrrigationTwin(load_rl_data())
@@ -138,7 +157,8 @@ def what_if(observation, *, edits=None, irrigation_mm=None, initial_storage_mm=N
                  actual_et_mm=info["actual_et"], drainage_mm=info["drainage"],
                  overflow_mm=info["overflow"], reward=reward)
     smoke = any(part.startswith("smoke_") for part in path.parts)
-    return dict(scope=analysis.scope, interpretation=INTERPRETATION,
+    return dict(scope=analysis.scope, interpretation=INTERPRETATION, inputs=observed,
+                dataset_version=analysis.training.attrs["sha256"], model_version=_model_version(path),
                 moisture_note="Hypothetical moisture is an unvalidated estimate.",
                 moisture_limits_pct=list(moisture_limits),
                 ppo=dict(model=f"{path.parent.name}/{path.name}", action=action,

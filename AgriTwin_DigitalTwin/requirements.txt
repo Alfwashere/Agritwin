@@ -9,3 +9,5 @@ torch==2.16.0
 scikit-learn==1.10.0
 joblib==1.6.0
 shap==0.54.1
+streamlit==1.69.0
+plotly==7.3.0
