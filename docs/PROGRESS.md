@@ -499,3 +499,50 @@ The soil comparison holds observed moisture and weather fixed and uses
 zero irrigation. Training limits provide extrapolation warnings only.
 Institutional reference ranges remain unset. First inference can take
 time to load the models and compute SHAP.
+
+## Batch 11 | Phase 8 part 2 | Simulation, irrigation, history and performance
+
+### Files changed
+
+Added dashboard/simulation.py, dashboard/water.py, dashboard/irrigation.py,
+dashboard/history.py and dashboard/performance.py under AgriTwin_DigitalTwin.
+Updated app.py, database/store.py, tests/test_dashboard.py, README.md and
+this log. Existing SQLite tables support both soil and water scenarios.
+No Soil Nutrient Analysis page, model changes or legacy results changes.
+
+### Commands and outcomes
+
+* Get-Content, Get-ChildItem, Select-String, git status --short and
+  git diff --check inspected existing code, reports and changes. The diff
+  check passed with Windows line-ending notices.
+* Ran `.venv/Scripts/python.exe -B -m pytest -q --tb=short
+  AgriTwin_DigitalTwin/tests/test_dashboard.py -k "simulation_irrigation_history or saved_performance"`.
+  The water and History test passed. The report test used an incorrect
+  AppTest image selector. Corrected it and verified ordered figure captions
+  18–25. The rerun with `-k saved_performance` passed.
+* Inline Node with Playwright Core and headless Edge launched
+  `python -B -m streamlit run` on localhost with an isolated sample database.
+  Visited all four new pages, ran and saved a water comparison and inspected
+  screenshots. Inline HTML dropped the farm SVG. Switched to st.image and
+  confirmed the farm rendering in a second browser run. Added a message
+  when all three irrigation choices are zero.
+* `.venv/Scripts/python.exe -B -m pytest -q --tb=short` passed all 81
+  tests. Coverage includes constant nutrients, water balance, paired policy
+  replay, date and farm filters, separate CSV contents, scenario isolation,
+  missing reports, mismatched source labels and saved sensitivity figures.
+  AppTest and Edge ran with approval outside the local socket sandbox.
+
+### Not tested
+
+No genuine institutional report, full PPO run, independent field data or
+physical mobile device. CSV payloads were tested in Python. Browser file
+downloads were not exercised.
+
+### Open problems
+
+Results remain sample-data, simulation-based. The saved PPO policy is a
+smoke run. Simulation repeats the chosen weather and irrigation at every
+step and compares against zero irrigation. It provides no forecast.
+History treats manual soil tests and estimates as entries. All rows started
+from Load sample and all hypothetical scenarios are excluded from trends.
+The source of manual values cannot be independently verified.

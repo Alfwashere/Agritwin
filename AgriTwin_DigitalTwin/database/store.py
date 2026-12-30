@@ -121,6 +121,22 @@ def save_scenario(path, observation_id, comparison):
 
 def latest_scenario(path, observation_id):
     with connection(path) as db:
-        row = db.execute("SELECT scenario_json FROM scenarios WHERE observation_id = ? ORDER BY id DESC LIMIT 1",
+        row = db.execute("""SELECT scenario_json FROM scenarios WHERE observation_id = ?
+                            AND json_extract(scenario_json, '$.stress') IS NOT NULL
+                            ORDER BY id DESC LIMIT 1""",
                          (observation_id,)).fetchone()
     return json.loads(row["scenario_json"]) if row else None
+
+
+def save_water(path, observation_id, settings, steps, control):
+    payload = dict(hypothetical=True, kind="Water simulation", settings=settings,
+                   steps=steps.to_dict("records"), control=control.to_dict("records"))
+    with connection(path) as db:
+        db.execute("""INSERT INTO scenarios (observation_id, created_at, hypothetical, scenario_json)
+                      VALUES (?, ?, 1, ?)""",
+                   (observation_id, now(), json.dumps(payload, allow_nan=False)))
+
+
+def scenario_history(path):
+    with connection(path) as db:
+        return [dict(row) for row in db.execute("SELECT * FROM scenarios ORDER BY id DESC")]

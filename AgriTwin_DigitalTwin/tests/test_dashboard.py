@@ -1,5 +1,8 @@
 """Exercise the actual Streamlit script with isolated SQLite files."""
-from datetime import date
+from datetime import date, timedelta
+from io import BytesIO
+
+import pandas as pd
 
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -92,3 +95,82 @@ def test_manual_inputs_and_range_warning(app):
     row, = store.recent(config.DATABASE_PATH)
     assert row["sample_record_id"] is None and row["value_source"] == "Soil test"
     assert row["nitrogen_mg_kg"] == 0
+
+
+def test_simulation_irrigation_history(app):
+    from dashboard import history, water
+    from digital_twin.nutrients import SOIL_FIELDS
+
+    for page in ["History", "Digital Twin Simulation", "Irrigation Management"]:
+        go(app, page)
+        assert app.info and not app.metric
+    go(app, "Farm Data Entry")
+    click(app, "Load sample")
+    click(app, "Analyse")
+    row, = store.recent(config.DATABASE_PATH)
+    trial = water.simulate(row, **dict(water.defaults(row), amount=10.), steps=4)
+    for field in SOIL_FIELDS:
+        assert trial[field].eq(row[field]).all()
+    assert trial.residual.abs().max() < 1e-8
+    table = water.policies(row)
+    assert list(table.Policy) == ["PPO", "Rule-based", "No irrigation"]
+    assert table["Water (mm)"].iloc[-1] == 0
+    assert table.Reward.iloc[0] == pytest.approx(row["analysis"]["ppo_water"]["reward"])
+    go(app, "Irrigation Management")
+    assert app.warning and len(app.metric) == 3
+    go(app, "Digital Twin Simulation")
+    app.selectbox[0].select(10.0)
+    click(app, "Run simulation")
+    assert len(app.get("image")) == 1
+    assert len(app.get("plotly_chart")) == 2
+    click(app, "Save hypothetical water scenario")
+    assert store.latest_scenario(config.DATABASE_PATH, row["id"]) is None
+    go(app, "Crop-Stress Analysis")
+    app.number_input[0].set_value(0.0)
+    click(app, "Save hypothetical comparison")
+    go(app, "History")
+    assert len(app.get("download_button")) == 2
+    assert not app.get("plotly_chart")
+    saved = history.scenarios(config.DATABASE_PATH, history.measurements([row]))
+    assert saved.status.tolist() == ["Hypothetical", "Hypothetical"]
+    assert set(saved.kind) == {"Soil comparison", "Water simulation"}
+    assert saved.iloc[0].nitrogen_mg_kg == 0
+    assert saved.iloc[1].nitrogen_mg_kg == row["nitrogen_mg_kg"]
+    exported = pd.read_csv(BytesIO(history.csv_bytes(saved)))
+    assert exported.status.eq("Hypothetical").all()
+    assert exported.observation_id.eq(row["id"]).all()
+    entries = pd.read_csv(BytesIO(history.csv_bytes(history.measurements([row]))))
+    assert "scenario_json" not in entries and len(entries) == 1
+    day = date.fromisoformat(row["observation_date"])
+    store.save_analysis(config.DATABASE_PATH, "Manual", day,
+                        "Estimate", row["analysis"])
+    app.run()
+    app.selectbox[0].select("Manual").run()
+    assert len(app.get("plotly_chart")) == 1
+    assert len(app.get("download_button")) == 1
+    app.date_input[0].set_value(day + timedelta(days=1)).run()
+    assert app.warning and not app.dataframe
+    app.date_input[1].set_value(day + timedelta(days=2)).run()
+    assert app.info and not app.dataframe
+
+
+def test_saved_performance_and_scope(app, tmp_path, monkeypatch):
+    go(app, "Model Performance")
+    assert app.subheader[0].value == "sample-data, simulation-based"
+    app.selectbox[1].select("Nutrient sensitivity").run()
+    assert not app.exception
+    assert "outside_means" in app.selectbox[2].options
+    assert "elevated_farm_sd" in app.selectbox[2].options
+    assert [int(img.proto.imgs[0].caption[:2]) for img in app.get("image")] == list(range(18, 26))
+    for section, count in [("Digital twin", 2), ("PPO and baselines", 6), ("SHAP", 3)]:
+        app.selectbox[1].select(section).run()
+        assert not app.exception and len(app.get("image")) == count
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    app.run()
+    assert app.info and not app.dataframe
+    folder = tmp_path / "results" / "real" / "reports" / "wrong_source"
+    folder.mkdir(parents=True)
+    source = next((config.RESULTS / "reports").glob("*/protocol.csv"))
+    (folder / "protocol.csv").write_bytes(source.read_bytes())
+    app.run()
+    assert app.error and not app.dataframe

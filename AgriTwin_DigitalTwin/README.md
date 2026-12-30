@@ -41,6 +41,36 @@ and PPO artifacts. The app uses the existing sample integration and needs
 the corresponding saved models. All users of the same local database see
 its latest saved record. Keep the database private.
 
+## Batch 11 dashboard pages
+
+Use the same Streamlit launch command above. The local dashboard uses
+sample-data, simulation-based models. Start by saving an analysis.
+
+* **Digital Twin Simulation** starts from the latest observation. Adjust
+  temperature, relative humidity, effective rainfall, starting storage,
+  irrigation per step and duration. Each step repeats the chosen weather.
+  The comparison starts at the same storage and receives no irrigation.
+  Use the step slider to inspect the soil profile. The blue area represents
+  simulated storage relative to capacity. N, P, K and pH remain fixed for
+  both runs. Save a run explicitly to include it in hypothetical history.
+* **Irrigation Management** replays one saved PPO action alongside the
+  rule-based and no-irrigation policies with identical starting conditions.
+  The action, water use and reward describe a single simulated step. The
+  bundled smoke model only exercises the pipeline.
+* **History** filters observations and linked scenarios by farm and
+  inclusive observation dates. Trends include manual soil tests and
+  estimates. Entries started with Load sample and all hypothetical edits
+  stay out of trends. The observations CSV includes the sample record ID
+  where applicable. The separate scenarios CSV labels each row Hypothetical
+  and includes the original observation ID, save time and full scenario
+  JSON. Water runs include both step sequences.
+* **Model Performance** works without a saved farm entry. It reads
+  protocol, CSV tables and numbered PNGs from the selected timestamped
+  report under results/sample/reports or results/real/reports. The source
+  must match the scope in each displayed table. Select Nutrient sensitivity
+  to inspect the sweeps, farm variation, separate extrapolations and
+  figures 18 through 25. No training runs when opening the page.
+
 ## Batch 9 research results
 
 Run `python main.py results` from this directory. Each run creates a fresh
