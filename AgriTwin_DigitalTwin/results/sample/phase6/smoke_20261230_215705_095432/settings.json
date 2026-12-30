@@ -1,0 +1,68 @@
+{
+  "scope": "sample-data, simulation-based | Phase 6 smoke",
+  "dataset_sha256": "f77aa995c4f0a0261d293435aa24435141f2a0416438dec7dcf3b94026c0574f",
+  "seeds": [
+    0,
+    1
+  ],
+  "timesteps_requested": 64,
+  "timesteps_actual": 64,
+  "rollout": 64,
+  "checkpoint_interval": 32,
+  "horizon": 30,
+  "evaluation_episodes": 5,
+  "evaluation_seed": 1000000,
+  "train_ids": [
+    "EP-01",
+    "EP-02",
+    "EP-03",
+    "EP-04",
+    "EP-05",
+    "EP-06",
+    "EP-07",
+    "EP-08",
+    "EP-09",
+    "EP-10",
+    "EP-11",
+    "EP-12",
+    "EP-13",
+    "EP-14",
+    "EP-15",
+    "EP-16"
+  ],
+  "eval_ids": [
+    "EP-17",
+    "EP-18",
+    "EP-19",
+    "EP-20"
+  ],
+  "train_rain": [
+    0.0,
+    0.15,
+    0.5,
+    1.0,
+    1.5
+  ],
+  "evaluation": {
+    "hot_drought": [
+      0,
+      5
+    ],
+    "dry": [
+      0.1,
+      0
+    ],
+    "reduced": [
+      0.35,
+      0
+    ],
+    "sample": [
+      1,
+      0
+    ],
+    "wet": [
+      2,
+      0
+    ]
+  }
+}

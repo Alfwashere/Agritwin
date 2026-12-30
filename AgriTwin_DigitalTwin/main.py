@@ -1,9 +1,12 @@
-"""python main.py validate | train [timesteps] [seed] | results | train_classifier | whatif"""
+"""python main.py validate | train [timesteps] [seed] | train_ppo | results | train_classifier | whatif"""
 import sys
 
 cmd = sys.argv[1] if len(sys.argv) > 1 else "validate"
 if cmd == "validate":
     from experiments.validation import main; main()
+elif cmd == "train_ppo":
+    from ppo.phase6 import main
+    main(sys.argv[2:])
 elif cmd == "train":
     from ppo.train_ppo import train
     train(int(sys.argv[2]) if len(sys.argv) > 2 else 100_000,

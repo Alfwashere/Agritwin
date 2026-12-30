@@ -16,13 +16,16 @@ class SB3Policy:
         return int(self.m.predict(obs, deterministic=True)[0])
 
 
-def run_policy(policy, weather, n_episodes=200, seed=1000, params=None):
+def run_policy(policy, weather, n_episodes=200, seed=1000, params=None, *,
+               env=None, scenarios=None):
     """Same seeds => same initial storage and weather for every policy (paired comparison)."""
     kw = {} if params is None else {"params": params}
-    env = FarmDigitalTwin(weather, **kw)
+    if env is None:
+        env = FarmDigitalTwin(weather, **kw)
     rows = []
     for ep in range(n_episodes):
-        obs, _ = env.reset(seed=seed + ep)
+        options = {"scenario": scenarios[ep % len(scenarios)]} if scenarios else None
+        obs, _ = env.reset(seed=seed + ep, options=options)
         done, t = False, 0
         while not done:
             a = policy.predict(obs)

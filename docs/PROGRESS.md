@@ -281,3 +281,50 @@ The sigmoid fallback cannot be confirmed as the missing Batch 4 method.
 Reproducibility does not establish improved calibration. Sample percentiles
 are descriptive only. SHAP explains raw model sensitivity and cannot
 establish physical nutrient dynamics or cause and effect.
+
+## Batch 7 | Phase 6 irrigation-only PPO | 2026-12-30
+
+### Files changed
+
+Added docs/PPO_PHASE6.md and updated this log. Under AgriTwin_DigitalTwin/
+updated main.py and ppo/evaluate_ppo.py. Added ppo/{diagnose,irrigation,
+phase6,report}.py and tests/test_phase6.py. Saved two smoke policies,
+four checkpoints, two reward logs, settings and six evaluation CSVs in
+models/sample/phase6/ and results/sample/phase6/ under
+smoke_20261230_215705_095432. Existing models and legacy results are unchanged.
+
+### Commands and outcomes
+
+All reported results are sample-data, simulation-based. Used the existing
+virtual environment with Python -B.
+
+* Get-Content, Get-ChildItem, git status --short and git diff --check
+  inspected code and outputs. The diff check passed.
+* From AgriTwin_DigitalTwin, `python -m ppo.diagnose` compared a 5 mm
+  initial pulse with zero on 12 paired sequences per cell before design
+  selection. At 38 mm over eight steps the mean legacy return change was
+  -1.2032 with sampled rain and +1.0818 without rain. The reward terms
+  and weights were fixed before smoke evaluation in docs/PPO_PHASE6.md.
+* From the root, `python AgriTwin_DigitalTwin/main.py train_ppo --smoke`
+  completed 64 training steps each for seeds 0 and 1 and five paired
+  30-step episodes per policy including four baselines. Mean returns
+  were -63.7513 and -66.1723 versus -27.3702 for the rule baseline.
+  Inline Python verified 900 steps, 30 episodes, reward logs, six ZIPs,
+  action and band fractions and both return SD calculations.
+* `python -m pytest -q --tb=short AgriTwin_DigitalTwin/tests/test_phase6.py AgriTwin_DigitalTwin/tests/test_whatif.py AgriTwin_DigitalTwin/tests/test_digital_twin.py`
+  passed all 46 tests including Batch 6B soil state, scenarios, calibration
+  and SHAP checks.
+
+### Not tested
+
+Only the short smoke run was requested. Full training and 200 episodes
+per policy remain unrun. No full repository test suite, independent
+weather or field validation. Full command from AgriTwin_DigitalTwin
+is `python main.py train_ppo --timesteps 100000 --episodes 200`.
+
+### Open problems
+
+Smoke returns cannot establish performance or convergence. The reporting
+band, reward scales and weather transformations are experimental assumptions.
+The weather pools are disjoint but water equations use the same sample.
+Only one smoke episode per regime leaves within-regime episode SD undefined.
