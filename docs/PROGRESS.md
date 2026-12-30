@@ -328,3 +328,43 @@ Smoke returns cannot establish performance or convergence. The reporting
 band, reward scales and weather transformations are experimental assumptions.
 The weather pools are disjoint but water equations use the same sample.
 Only one smoke episode per regime leaves within-regime episode SD undefined.
+
+## Batch 8 | Phase 7 integrated prediction
+
+### Files changed
+
+Added AgriTwin_DigitalTwin/integrated_predict.py and
+AgriTwin_DigitalTwin/tests/test_integrated_predict.py. Extended
+AgriTwin_DigitalTwin/digital_twin/whatif.py with shared validation,
+effective rainfall and single-request comparisons. Updated
+docs/PROJECT_SPEC.md and this log. No saved model or legacy output changed.
+
+### Commands and outcomes
+
+* Get-Content, Get-ChildItem, Select-String, git status --short and
+  git diff inspected the Phase 6 artifacts, classifiers and soil workflow.
+  git diff --check passed with a line-ending notice.
+* Inline virtual-environment Python inspected fitted feature and class
+  orders. It ran integrated_predict on AGT-0138 and serialized the result
+  with json.dumps(..., allow_nan=False). In this sample-data, simulation-based
+  check, raw High stress confidence was 63.68% and the smoke policy
+  independently selected 0 mm.
+* `.venv/Scripts/python.exe -B -m pytest -q --tb=short` passed all 70
+  tests. Checks included individual RF and GB predictions, soft voting,
+  raw SHAP reconstruction, effective rain, manual and PPO what-if amounts,
+  invalid observations and model contracts, moisture warnings and unchanged
+  PPO and water outputs after soil-only edits.
+
+### Not tested
+
+No full Phase 6 policy was available. No linked field data, independent
+physical validation or stress-aware PPO training. The optional eight-input
+design is documented only.
+
+### Open problems
+
+The default selects seed 0 of the latest available full run or explicitly
+labels the smoke fallback. Smoke actions only exercise the software.
+Starting storage defaults to 30 mm and effective rain defaults to total
+rain when omitted. The moisture conversion and hypothetical difference
+remain unvalidated. Synthetic-label sensitivity cannot establish causes.

@@ -21,11 +21,28 @@ INTERPRETATION = ("Model sensitivity on synthetic sample labels. "
 ADVICE = "Confirm with a soil test and a qualified agricultural adviser."
 
 
-def paired_moisture(observed, irrigation_mm, params, s0):
+def validated_observation(observation):
+    row = features(pd.DataFrame([dict(observation)])).iloc[0]
+    if row.isna().any():
+        raise ValueError("A complete observation is required for what-if analysis")
+    return row.to_dict()
+
+
+def effective_rainfall(total, effective=None):
+    """Assume all rain is effective unless a smaller depth is provided."""
+    if effective is None:
+        return total
+    if (isinstance(effective, bool) or not isinstance(effective, Real)
+            or not 0 <= effective <= total):
+        raise ValueError("Effective rainfall must be between zero and total rainfall")
+    return float(effective)
+
+
+def paired_moisture(observed, irrigation_mm, params, s0, effective_rainfall_mm=None):
     """One physical step per branch with identical storage, weather and ET demand."""
     storage_to_moisture(params.s_max, params)  # Check the full conversion range.
     et = evapotranspiration(observed["temperature_c"], observed["relative_humidity_pct"], params)
-    rain = observed["rainfall_mm"]  # Assumed fully effective for this comparison.
+    rain = effective_rainfall(observed["rainfall_mm"], effective_rainfall_mm)
 
     def simulate(amount):
         step = transition(s0, rain, amount, et, params, mode="physical")
@@ -77,7 +94,8 @@ class WhatIf:
         self.maximum = self.reference.max()
 
     def compare(self, observation, *, edits=None, irrigation_mm=ACTION_MM[2],
-                params=SoilWaterParams(), s0=None, moisture_limits=(0.0, 100.0)):
+                params=SoilWaterParams(), s0=None, moisture_limits=(0.0, 100.0),
+                effective_rainfall_mm=None, single_request=False):
         """Accept a manual mapping or sample row. Edits are absolute soil values."""
         if s0 is None:
             s0 = (params.s_min + params.s_max) / 2
@@ -88,16 +106,19 @@ class WhatIf:
         if irrigation_mm < 0 or not 0 <= lower < upper <= 100:
             raise ValueError("Require nonnegative irrigation and moisture limits within [0, 100]")
 
-        observed = features(pd.DataFrame([dict(observation)])).iloc[0]
-        if observed.isna().any():
-            raise ValueError("A complete observation is required for what-if analysis")
-        observed = observed.to_dict()
+        observed = validated_observation(observation)
         state = NutrientState.from_observation(observed)
         measured = observed["soil_moisture_pct"]
-        control, irrigated = paired_moisture(observed, irrigation_mm, params, s0)
+        control, irrigated = paired_moisture(observed, irrigation_mm, params, s0,
+                                            effective_rainfall_mm)
 
         rows = []
-        for name, soil, amount in scenarios(state, self.reference, irrigation_mm, edits):
+        if single_request:
+            cases = [("original", state, 0.0),
+                     ("scenario", state.edited(**(edits or {})), irrigation_mm)]
+        else:
+            cases = scenarios(state, self.reference, irrigation_mm, edits)
+        for name, soil, amount in cases:
             simulated = irrigated if amount else control
             hypothetical = measured + (simulated - control)
             inputs = {**observed, **asdict(soil), "soil_moisture_pct": hypothetical}

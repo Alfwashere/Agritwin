@@ -996,3 +996,72 @@ a mapping of the eight classifier features.
   its observed training minimum or maximum, including on the original.
   Such predictions are extrapolations. Even individually in-range values
   can form combinations absent from training.
+
+## Phase 7 | Integrated manual prediction
+
+From AgriTwin_DigitalTwin, use the eight canonical classifier fields in
+a manual mapping. This sample-data, simulation-based example reads one
+workbook row in place of manual input.
+
+```python
+from dataset import load_dataset
+from integrated_predict import integrated_predict, what_if
+
+sample = load_dataset()
+observation = sample.iloc[0].to_dict()
+result = integrated_predict(observation)
+paired = what_if(observation, irrigation_mm=0, edits={"soil_ph": sample.soil_ph.median()})
+```
+
+Use absolute N, P, K or pH edits in the same units as the observation.
+Omitting `irrigation_mm` selects the deterministic PPO amount. An explicit
+zero means no irrigation. `what_if` returns the untouched baseline under
+`original` and the hypothetical input under `scenario`. The separate
+`ppo_water` block always describes PPO's own action. Its reward comes from
+the Phase 6 objective. No choice here controls physical equipment.
+
+### Model and unit contracts
+
+* The fitted RF and GB pipelines inside the saved soft vote supply their
+  individual predictions. Their encoded class indices map to the vote's
+  named classes. Check the actual feature order, model metadata, training
+  workbook, calibration contract and PPO observation and action spaces.
+  Confidence is 100 times the maximum probability for each of the raw
+  and calibrated distributions. Neither guarantees accuracy. SHAP values
+  use raw probability units for the original raw winning class. Add all
+  eight contributions to the base to reconstruct that class probability.
+  Soil percentiles are descriptive. Synthetic-label sensitivity cannot
+  establish causes, nutrient dynamics or a need for irrigation.
+* `rainfall_mm` is total rain for the classifier. Report it as
+  `total_rainfall_mm`. Supply `effective_rainfall_mm` separately between
+  zero and total, or assume 100% effective for this step. Use only that
+  effective depth for PPO and both water simulations. Irrigation is a
+  separate depth and never changes either rain field.
+* `measured_moisture_pct` copies the classifier input. There is no
+  validated inverse mapping to storage. Supply `initial_storage_mm`
+  independently or use the midpoint (30 mm). Initial and final simulated
+  percentages use the physical conversion
+  `moisture_at_min_pct + 100 * (storage_mm - s_min) / root_depth_mm`
+  with the existing sample assumptions of 10%, 0 mm and 300 mm respectively.
+  `simulated_moisture_pct` refers to final storage after one step.
+  `hypothetical_moisture_pct` uses the Phase 5B paired difference above.
+  Keep out-of-limit estimates visible with a warning and no score for
+  that row. Never treat the estimate as a validated measurement.
+* The five PPO inputs are starting storage, initial simulated moisture,
+  temperature, humidity and effective rain. The same manual observation
+  initializes the twin's separate soil properties. Neither stress nor
+  nutrient edits influence PPO or the water balance. Use a trusted
+  Phase 6 ZIP via `ppo_path` or seed 0 from the newest available full
+  run, falling back to a labelled smoke policy for pipeline testing.
+
+### Optional stress-aware policy design only
+
+A future eight-input policy could append three stress probabilities in
+fixed Low, Moderate, High order to the five physical inputs. It requires
+time-aligned, same-farm observations linking soil tests and stress labels
+to water states, weather, applied actions and subsequent outcomes.
+The current sheets lack this linkage. Use out-of-fold classifier outputs
+available at decision time and evaluate on separate farms and time periods.
+Train a new compatible policy and compare it with the five-input policy on
+paired conditions before considering use. Keep actions irrigation-only.
+No stress-aware policy is implemented or trained in this batch.
