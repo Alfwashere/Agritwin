@@ -159,3 +159,84 @@ No real institutional workbook, independent field validation or fresh install.
 These are in-sample model descriptions with synthetic labels. Background
 choice and masking correlated measurements can affect contributions.
 No causal conclusions follow.
+
+## Batch 6 | Phase 5 Digital Twin | 2026-12-29
+
+### Files changed
+
+Updated AgriTwin_DigitalTwin/digital_twin/{soil_water_model,farm_environment,weather_model}.py,
+README.md and this log. Added digital_twin/scenarios.py, tests/test_digital_twin.py
+and results/sample/digital_twin/{settings.json,transitions.csv,comparison.csv}.
+The original water_balance and default environment behavior remain available.
+
+### Commands and outcomes
+
+* Get-Content and git status inspected the specification, existing simulator,
+  replay and downstream interfaces. Inline Python edited files and checked CSVs.
+* From AgriTwin_DigitalTwin, python main.py validate passed eight scenarios
+  and matched storage and drainage for all 160 recorded sample transitions.
+* python -m digital_twin.scenarios ran ten scenarios in both modes with
+  seed 42 and 30 steps. Sample-data, simulation-based storage matched on
+  all 300 paired steps. Peak absolute residual was 35.1 mm in legacy and
+  7.11e-15 mm or less in physical mode. Drought ET fell from 46.596 mm
+  charged to 45.958 mm available. Heavy rain produced 782.836 mm of
+  explicitly accounted overflow over the physical run.
+* python -m pytest -q --tb=short passed 23 tests. git diff --check passed.
+
+### Not tested
+
+No field measurements, external workbook, new calibration or policy training.
+
+### Open problems
+
+The assumed root depth, reference moisture, weather scenarios and excess
+water split need independent validation. Matching storage follows from
+the same clipping limits. Balanced accounting alone cannot validate the
+underlying dynamics. Legacy moisture uses a different scale.
+
+## Batch 6B-1 | Phase 5B soil nutrient what-if | 2026-12-30
+
+### Files changed
+
+Updated AGENTS.md, docs/PROJECT_SPEC.md and this log. Under
+AgriTwin_DigitalTwin/ added digital_twin/{nutrients,whatif}.py and
+tests/test_whatif.py. Updated digital_twin/farm_environment.py, main.py
+and classifier/{predict,explainability}.py to share the saved ensemble
+and training workbook checks. Preserved the existing Batch 6 work,
+water equations, PPO interface, saved models and results/legacy/.
+
+### Commands and outcomes
+
+From the repository root using PowerShell and .venv/Scripts/python.exe -B
+as Python, all analysis results below are sample-data, simulation-based.
+
+* Get-Content, Get-ChildItem, Select-String, rg --files, git status --short,
+  git diff and inline Python inspected the code, workbook ranges and
+  sample IDs. git diff --check passed with line-ending notices.
+* `python AgriTwin_DigitalTwin/main.py whatif` ran before and after CLI
+  formatting changes. AGT-0104 returned the original plus 12 comparisons.
+  Measured moisture was 45.1%. The paired simulated values were 28.733%
+  and 30.000%. The hypothetical estimate with 10 mm was 46.367%.
+* `python AgriTwin_DigitalTwin/main.py whatif --record-id AGT-0138 --nitrogen-mg-kg 0 --moisture-limits 0 30`
+  flagged the nitrogen edit outside the training range and retained the
+  32.233% estimate while withholding both irrigated predictions.
+* `python -m pytest -q --tb=short AgriTwin_DigitalTwin/tests/test_whatif.py`
+  passed the initial 24 tests. After three more cases, the full
+  `python -m pytest -q --tb=short` passed all 50. Existing tests fit
+  temporary classifiers. The what-if workflow only loads the saved model.
+* `python AgriTwin_DigitalTwin/main.py validate` passed eight scenarios
+  and matched storage and drainage for all 160 sample transitions.
+
+### Not tested
+
+No independent workbook, field measurements, physical validation, fresh
+installation or PPO training. No test of multi-step nutrient effects.
+
+### Open problems
+
+The classifier records lack linked storage and effective rainfall.
+The one-step pairing assumes midpoint storage by default, fully effective
+rain and the existing root-zone conversion. The hypothetical moisture
+transfer remains unvalidated. Sample labels are synthetic, probabilities
+are uncalibrated and individual feature ranges cannot detect every unseen
+combination. Scenario differences cannot establish nutrient response.

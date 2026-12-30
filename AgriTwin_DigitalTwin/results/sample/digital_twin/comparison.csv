@@ -1,0 +1,21 @@
+scope,scenario,mode,final_storage_mm,rain_mm,irrigation_mm,et_charged_mm,drainage_mm,overflow_mm,max_abs_residual_mm
+"sample-data, simulation-based",normal,legacy,60.0,215.0,150.0,46.5958815,106.52682615478349,0.0,15.599999999999994
+"sample-data, simulation-based",normal,physical,60.0,215.0,150.0,46.5958815,106.52682615478349,197.83553428745503,7.105427357601002e-15
+"sample-data, simulation-based",low_rain,legacy,60.0,43.0,150.0,46.5958815,46.326826154783504,0.0,5.200000000000003
+"sample-data, simulation-based",low_rain,physical,60.0,43.0,150.0,46.5958815,46.326826154783504,86.03553428745508,7.105427357601002e-15
+"sample-data, simulation-based",heavy_rain,legacy,60.0,1115.0,150.0,46.5958815,421.5268261547834,0.0,35.099999999999994
+"sample-data, simulation-based",heavy_rain,physical,60.0,1115.0,150.0,46.5958815,421.5268261547834,782.8355342874552,7.105427357601002e-15
+"sample-data, simulation-based",drought,legacy,0.0,0.0,0.0,46.5958815,0.0,0.0,0.637639557761472
+"sample-data, simulation-based",drought,physical,0.0,0.0,0.0,45.95824194223852,0.0,0.0,0.0
+"sample-data, simulation-based",high_temperature,legacy,60.0,215.0,150.0,74.972613,96.59497012978349,0.0,15.029451124999994
+"sample-data, simulation-based",high_temperature,physical,60.0,215.0,150.0,74.972613,96.59497012978349,179.39065881245506,7.105427357601002e-15
+"sample-data, simulation-based",low_moisture,legacy,60.0,215.0,150.0,46.5958815,91.49144147499999,0.0,15.599999999999994
+"sample-data, simulation-based",low_moisture,physical,60.0,215.0,150.0,46.5958815,91.49144147499999,169.91267702499997,7.105427357601002e-15
+"sample-data, simulation-based",excess_moisture,legacy,60.0,215.0,150.0,46.5958815,111.441441475,0.0,15.599999999999994
+"sample-data, simulation-based",excess_moisture,physical,60.0,215.0,150.0,46.5958815,111.441441475,206.96267702499998,7.105427357601002e-15
+"sample-data, simulation-based",no_irrigation,legacy,60.0,215.0,0.0,46.5958815,54.02682615478347,0.0,12.349999999999994
+"sample-data, simulation-based",no_irrigation,physical,60.0,215.0,0.0,46.5958815,54.02682615478347,100.33553428745506,7.105427357601002e-15
+"sample-data, simulation-based",irrigation_10mm,legacy,60.0,215.0,300.0,46.5958815,159.0268261547835,0.0,18.849999999999994
+"sample-data, simulation-based",irrigation_10mm,physical,60.0,215.0,300.0,46.5958815,159.0268261547835,295.33553428745506,7.105427357601002e-15
+"sample-data, simulation-based",irrigation_15mm,legacy,60.0,215.0,450.0,46.5958815,211.52682615478352,0.0,22.099999999999994
+"sample-data, simulation-based",irrigation_15mm,physical,60.0,215.0,450.0,46.5958815,211.52682615478352,392.8355342874551,7.105427357601002e-15

@@ -1,4 +1,4 @@
-"""python main.py validate | train [timesteps] [seed] | results | train_classifier"""
+"""python main.py validate | train [timesteps] [seed] | results | train_classifier | whatif"""
 import sys
 
 cmd = sys.argv[1] if len(sys.argv) > 1 else "validate"
@@ -11,6 +11,9 @@ elif cmd == "train":
 elif cmd == "train_classifier":
     from classifier.train_classifier import main
     main()
+elif cmd == "whatif":
+    from digital_twin.whatif import main
+    main(sys.argv[2:])
 elif cmd == "results":
     from experiments.generate_results import main; main()
 else:

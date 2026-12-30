@@ -1,5 +1,4 @@
 """Exact SHAP for the saved, uncalibrated soft-voting probabilities."""
-import joblib
 import numpy as np
 import pandas as pd
 import shap
@@ -8,20 +7,16 @@ from sklearn.ensemble import VotingClassifier
 import config
 from dataset import load_dataset
 from . import FEATURES, features
+from .predict import load_ensemble
 
 OUTPUT = "Uncalibrated soft-voting probability"
 
 
 def load_training():
     """The final classifier was refitted on every row of this workbook."""
-    bundle = joblib.load(config.MODELS / "classifier" / "soft_voting.joblib")
-    meta = bundle["metadata"]
     training = load_dataset(allow_missing_features=True)
-    if (training.attrs["sha256"] != meta["dataset_sha256"]
-            or training.attrs["source"] != meta["source"]
-            or meta["features"] != FEATURES):
-        raise ValueError("Training workbook or schema differs from the saved model")
-    return bundle["model"], training, meta
+    model, meta = load_ensemble(training)
+    return model, training, meta
 
 
 def explain(model, training, observations, seed=42):

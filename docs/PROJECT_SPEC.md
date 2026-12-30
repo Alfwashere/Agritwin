@@ -901,3 +901,98 @@ If the entire implementation cannot be completed
 in one execution, divide the work into logical
 phases, preserve completed files and clearly
 document remaining tasks.
+
+---
+
+## Addendum | Phase 5B | Soil nutrient assessment and what-if analysis
+
+Batch 6B-1 uses manual observations only. The sample command demonstrates
+the workflow with one existing classifier record. All results are
+**sample-data, simulation-based**. The saved RF-GB soft vote estimates
+crop stress for the entered soil values and independent edits. Differences
+describe the model's sensitivity to its inputs. They cannot establish
+biological effects, soil sufficiency or fertiliser requirements.
+
+### Virtual soil state
+
+Store `nitrogen_mg_kg`, `phosphorus_mg_kg`, `potassium_mg_kg` and
+`soil_ph` from the manual observation. In `FarmDigitalTwin`, pass the
+observation in the reset options under `observation`. It supplies the four
+soil properties for that episode. Existing water and weather options still
+control the water simulation. Water steps leave these properties constant.
+Only an explicit scenario edit changes them. The original observation
+remains intact. Resets without a soil observation retain the water-only
+interface. PPO stays irrigation-only with its existing inputs and actions.
+
+Exclude sensors, sensor APIs, automated monitoring, hardware and automated
+fertiliser application. Do not model depletion, uptake, fertiliser response
+or leaching. Do not invent agronomic thresholds or fertiliser doses.
+
+### Three moisture definitions for this and later batches
+
+1. **Measured moisture** (`measured_moisture_pct`) is the original
+   `soil_moisture_pct` input, in percent. Preserve it unchanged. On sample
+   records this is the workbook value in the role of a manual measurement.
+2. **Physically simulated moisture** (`simulated_moisture_pct`) comes
+   from the scenario's final storage using `storage_to_moisture` in
+   physical mode. Record the paired control separately as
+   `simulated_without_irrigation_pct`. The conversion uses the configured
+   root depth and moisture at minimum storage. The legacy normalized
+   storage percentage has a different meaning.
+3. **Hypothetical moisture** (`hypothetical_moisture_pct`) is an
+   unvalidated estimate for the classifier. Use the following assumption
+   to transfer only the simulated effect of irrigation, in percentage
+   points, to the measured input.
+
+   ```text
+   hypothetical_moisture_pct = measured_moisture_pct
+       + (simulated_moisture_with_irrigation_pct - simulated_without_irrigation_pct)
+   ```
+
+   With no irrigation the difference is zero. Only the classifier input
+   copy receives this estimate. Never represent it as a validated physical
+   measurement.
+
+Run both branches for the same duration with identical initial storage,
+soil parameters, temperature, humidity, rainfall and ET demand. This batch
+uses one physical step. The classifier sheet has no linked starting storage
+or effective rainfall. Assume the midpoint of the configured storage range
+unless supplied explicitly, and use the observed rain as fully effective
+in both simulations. These are illustrative assumptions. Pass irrigation
+separately to the unchanged water balance. Never add it to `rainfall_mm`.
+The default comparison uses the existing 10 mm simulation action.
+
+Require complete finite inputs in the existing workbook units and ranges.
+N, P and K must be nonnegative and their combined mass cannot exceed one
+kg per kg. Require pH in [0, 14], valid storage and nonnegative irrigation.
+Validate the physical conversion over the configured storage range.
+Hypothetical moisture limits default to [0, 100] percent and may be
+narrowed within those bounds. Retain any out-of-bounds estimate, flag
+it and withhold scoring for that row. Never silently clip. If the original
+is unscored, all changes relative to it are unavailable.
+
+### Comparisons and use
+
+From `AgriTwin_DigitalTwin/`, run `python main.py whatif` for the first
+sample row or `python main.py whatif --record-id AGT-0138` for a selected
+row. Use `--help` after `whatif` for edit and simulation options. For
+manual input, `digital_twin.whatif.WhatIf().compare(observation)` accepts
+a mapping of the eight classifier features.
+
+- Move each of N, P and K separately halfway towards its training minimum
+  and maximum. At or above the maximum, increase by half the sample span.
+  At or below the minimum, halve the value. Zero remains zero. Combined
+  NPK uses all three upward edits. Change pH separately to the sample
+  median, or the maximum if already at the median.
+- Compare irrigation alone, nutrients alone and irrigation with those same
+  nutrient edits. Default edits use sample NPK medians. Explicit absolute
+  N, P, K or pH edits replace that default set and leave unspecified
+  properties unchanged. Elevated concentrations use the sample maxima.
+  These are descriptive sample values with no agronomic classification.
+- Compare each copy with the original using the saved preprocessing and
+  RF-GB ensemble. Show the predicted class and changes in uncalibrated
+  class probabilities in percentage points. Verify the training workbook
+  hash, source and feature order first. Flag each classifier input outside
+  its observed training minimum or maximum, including on the original.
+  Such predictions are extrapolations. Even individually in-range values
+  can form combinations absent from training.

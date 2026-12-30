@@ -101,3 +101,75 @@ Sample-data, simulation-based explanations describe the fitted classifier
 and its synthetic labels. They depend on the background selection. Masking
 can combine correlated measurements in unrealistic ways. These explanations
 do not establish biological causes or performance on new farms.
+
+## Batch 6 water balance and scenarios
+
+Run these commands from AgriTwin_DigitalTwin. The first checks the original
+sample replay using recorded ET and starting storage for each row. The
+second runs both modes on the same sampled weather and actions.
+
+    python main.py validate
+    python -m digital_twin.scenarios --horizon 30 --seed 42
+
+Use --s0 35 to specify starting storage in mm. Low and excess moisture
+scenarios override that setting with 5% and 100% of the storage range
+above the minimum. The usual starting interval is 15 to 55 mm, sampled
+uniformly. Normal weather resamples the workbook and applies 5 mm per
+step. Low rain multiplies sampled rainfall by 0.2, heavy rain adds 30 mm,
+high temperature adds 10 C up to 60 C, and drought removes both rain
+and irrigation throughout the run. Other runs use normal weather and
+0, 10 or 15 mm per step. These are illustrative stress tests.
+results/<source>/digital_twin/ contains settings.json, transitions.csv
+and comparison.csv. Running again replaces these outputs.
+
+### Manual initialization in Python
+
+    from dataset import load_rl_data
+    from digital_twin.weather_model import WeatherModel
+    from digital_twin.farm_environment import FarmDigitalTwin
+    from digital_twin.soil_water_model import SoilWaterParams
+
+    params = SoilWaterParams(s_min=5, s_max=60, eta_irr=0.8, drain_frac=0.35,
+                             root_depth_mm=300, moisture_at_min_pct=10)
+    env = FarmDigitalTwin(WeatherModel(load_rl_data()), params,
+                          horizon=30, mode="physical", s0_range=(15, 55))
+    obs, _ = env.reset(seed=42, options=dict(s0=35, temperature_c=30,
+                                           humidity_pct=70, rain_mm=2))
+    obs, reward, done, truncated, info = env.step(1)
+
+Options override the first observation only. Later weather comes from
+the seeded sampler. Actions 0 through 3 apply 0, 5, 10 or 15 mm.
+For arbitrary depths use digital_twin.soil_water_model.transition directly.
+The environment defaults to mode="legacy" for compatibility. The new
+transition function defaults to physical. The original water_balance
+function retains its two-value return and legacy calculation.
+
+### Assumptions and units
+
+All depths are mm per simulation step. Rain is effective rainfall. Water
+entering storage from irrigation is eta_irr times the applied depth.
+Physical mode limits ET demand to water above s_min after inputs.
+Only water above s_max after ET is partitioned into drainage (drain_frac)
+and surface overflow (the remainder). Overflow already accounts for
+runoff from this cap. No other runoff or deep drainage is modeled.
+
+    residual = S + rain + eta_irr * irrigation - actual_ET
+               - drainage - overflow - S_next
+
+Positive residual means omitted loss, negative means withdrawals exceeded
+available water. Legacy mode reports zero explicit overflow and charges
+full ET demand in et and actual_et, even during shortage. Physical mode
+reports water-limited ET. Both report potential_et separately.
+
+Legacy moisture is 100 * S / s_max, a normalized storage index.
+Physical moisture assumes uniform volumetric water content across the
+root zone. At minimum storage the reference content is moisture_at_min_pct.
+
+    moisture_pct = moisture_at_min_pct + 100 * (S - s_min) / root_depth_mm
+
+Default root depth 300 mm and reference 10% are simulation assumptions
+without agronomic validation. With default bounds 0 to 60 mm this gives
+10% to 30% volumetric moisture. Changing the conversion changes the
+reported observation only. The sample-derived ET rule and drainage
+fraction also require independent calibration. All bundled comparisons
+are sample-data and simulation-based.
