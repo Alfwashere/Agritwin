@@ -1,0 +1,181 @@
+policy,t,storage_next,scope,policy_run
+Always medium,0,34.62764748464154,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,1,41.510543866072354,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,2,53.59968131298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,3,58.075397445848104,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,4,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,5,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,6,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,7,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,8,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,9,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,10,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,11,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,12,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,13,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,14,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,15,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,16,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,17,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,18,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,19,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,20,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,21,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,22,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,23,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,24,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,25,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,26,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,27,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,28,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Always medium,29,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,0,24.62764748464155,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,1,25.46399598464155,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,2,32.179307166072356,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,3,31.445203566072358,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,4,31.789377266072357,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,5,31.932867566072353,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,6,30.266872266072358,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,7,28.709976866072356,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,8,28.889695466072357,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,9,27.739619266072356,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,10,33.772090612981216,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,11,33.62280191298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,12,32.62312951298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,13,34.63288621298123,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,14,33.756620877297564,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,15,33.718747677297564,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,16,35.639245477297564,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,17,34.97697246713313,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,18,34.77630266713312,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,19,33.86196706713313,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,20,35.907152067133126,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,21,35.439421667133125,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,22,35.6219968,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,23,35.126536,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,24,35.7739459,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,25,35.6076702,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,26,35.4280865,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,27,36.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,28,35.7426901,"sample-data, simulation-based",smoke_20261230_215705_095432
+No irrigation,29,35.171137699999996,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,0,30.87419536607236,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,1,31.51054386607236,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,2,45.59968131298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,3,49.0753974458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,4,51.41957114584809,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,5,56.130145645848096,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,6,57.53438853568366,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,7,59.36453423568365,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,8,58.58705833568365,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,9,58.53736553568366,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,10,59.19347123568366,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,11,59.99347123568366,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,12,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,13,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,14,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,15,59.5598676,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,16,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,17,59.0841329,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,18,59.7267285,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,19,59.154815,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,20,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,21,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,22,59.5272683,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,23,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,24,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,25,59.52679500000001,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,26,59.5934843,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,27,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,28,59.6916763,"sample-data, simulation-based",smoke_20261230_215705_095432
+Random,29,59.1854006,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,0,35.62764748464154,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,1,43.46399598464155,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,2,48.59968131298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,3,48.86557771298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,4,50.20975141298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,5,50.353241712981216,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,6,48.687246412981224,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,7,49.13035101298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,8,49.307975045848096,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,9,49.157898845848095,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,10,50.986643445848095,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,11,50.2650851458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,12,50.265412745848096,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,13,52.08793684584809,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,14,51.0825338458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,15,51.834514645848095,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,16,52.062219545848095,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,17,51.6613121458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,18,51.6504495458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,19,51.0252709458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,20,52.3491869458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,21,51.4170143458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,22,52.0981778458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,23,51.1941533458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,24,51.28639294584811,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,25,52.01335564584811,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,26,51.1339396458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,27,52.9859387458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,28,52.00767304584811,"sample-data, simulation-based",smoke_20261230_215705_095432
+Rule-based,29,50.8481322458481,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,0,24.62764748464155,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,1,25.46399598464155,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,2,32.179307166072356,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,3,31.445203566072358,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,4,31.789377266072357,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,5,31.932867566072353,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,6,30.266872266072358,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,7,28.709976866072356,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,8,29.929387866072354,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,9,29.067060066072354,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,10,35.52108971298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,11,35.37180101298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,12,34.906982012981224,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,13,34.83959331298122,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,14,36.37694301016444,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,15,35.77175511016444,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,16,36.05212051016444,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,17,35.3898475,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,18,35.1891777,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,19,35.1200271,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,20,36.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,21,35.5322696,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,22,35.6219968,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,23,35.126536,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,24,35.7739459,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,25,36.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,26,36.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,27,36.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,28,35.7426901,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed0,29,35.4774134,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,0,38.87419536607236,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,1,49.51054386607236,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,2,59.82082071016443,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,3,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,4,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,5,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,6,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,7,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,8,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,9,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,10,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,11,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,12,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,13,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,14,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,15,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,16,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,17,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,18,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,19,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,20,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,21,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,22,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,23,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,24,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,25,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,26,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,27,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,28,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432
+ppo_seed1,29,60.0,"sample-data, simulation-based",smoke_20261230_215705_095432

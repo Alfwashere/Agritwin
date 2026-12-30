@@ -24,7 +24,7 @@ def episode_metrics(steps):
     return metrics.reset_index()
 
 
-def evaluate(policies, data, episodes, folder, scope):
+def paired_steps(policies, data, episodes):
     baselines = [NoIrrigation(), AlwaysMedium(), RandomPolicy(seed=9000), RuleBased()]
     frames = []
     for policy in baselines + policies:
@@ -38,11 +38,14 @@ def evaluate(policies, data, episodes, folder, scope):
         else:
             pd.testing.assert_frame_equal(reference, conditions)
         frames.append(steps)
+    return pd.concat(frames, ignore_index=True)
 
+
+def evaluate(policies, data, episodes, folder, scope):
     def save(frame, name):
         frame.assign(scope=scope).to_csv(folder / f"{name}.csv", index=False)
 
-    steps = pd.concat(frames, ignore_index=True)
+    steps = paired_steps(policies, data, episodes)
     save(steps, "steps")
     ep = episode_metrics(steps)
     save(ep, "episodes")

@@ -2,10 +2,63 @@
     pip install -r requirements.txt
     python main.py validate        # scenario tests + replay of the 160 recorded transitions
     python main.py train 100000 0  # PPO, seed 0 (repeat for seeds 1..4)
-    python main.py results         # tables + figures in results/<source>/ (adds PPO if trained)
+    python main.py results         # Phase 9 tables and Phase 10 figures from saved artifacts
 
 Parameters are inferred from the sample workbook, not from agronomic references.
-PPO code (ppo/train_ppo.py) was written but NOT executed in the authoring sandbox.
+The results command uses the Phase 6 PPO runs. See the report instructions below.
+
+## Batch 9 research results
+
+Run `python main.py results` from this directory. Each run creates a fresh
+`results/<source>/reports/<timestamp>/` with one CSV per table, the same
+tables in `metrics.json` and `metrics.xlsx`, and figures 01 through 25 as
+320 DPI PNGs. Start with the protocol sheet. Exact SHAP for every held-out
+edit can take several minutes. Keep the original workbook, fitted soft vote,
+classifier metadata and fold settings, twin settings, Phase 6 policy ZIPs,
+settings and training reward logs together. The command checks the workbook
+against the training metadata and never writes into the legacy directory.
+
+The bundled results are **sample-data, simulation-based**. Stress labels are
+synthetic. The newest full Phase 6 run takes priority. The fallback smoke
+run only checks the software. Each policy uses the same seeded weather and
+starting storage. `episode_sd` summarizes variation over episodes for a
+given policy. `seed_sd` summarizes variation across independently trained
+PPO policies. A single observation has no sample SD. Learning curves report
+logged returns and rolling means. They cannot establish convergence by
+themselves. Internal replay compares the balance calculation with workbook
+transitions using recorded ET. ET error compares estimated demand with the
+workbook estimate. Independent physical validation is **not available**.
+
+### Reading the held-out comparisons
+
+Each farm is excluded from its own evaluation. The report clones the saved
+ensemble, restores the fold's selected depths and random seed, then refits
+preprocessing and both classifiers. Inner leave-one-farm-out predictions
+on the remaining farms at those depths fit the three normalized sigmoids.
+If saved out-of-fold predictions exist, the original RF, GB and vote labels
+must agree. Exact SHAP uses up to 32 training rows per fold and explains
+each raw class probability with a fixed background for all edits.
+
+- `grids` gives actual N, P, K and pH values at the five preselected
+  training percentiles in `config.py`. Each sweep changes one field at a time.
+- The paired comparison uses a 10 mm irrigation step, setting NPK to the
+  fold's 75th percentiles, or both. `paired_conditions` records both
+  simulations. Weather comes from the original row. There is no random
+  weather draw in this step. The classifier receives the measured value
+  plus the simulated moisture difference. These are hypothetical inputs.
+- `sensitivity` contains per-record edits. Positive deltas indicate an
+  increase relative to the original. `_pp` means percentage points.
+  Means of `raw_changed` and `cal_changed` are fractions changing class.
+  `sweep_means` pools eligible records. `sweep_farms` and `sweep_farm_sd`
+  give farm means and their unweighted sample standard deviation.
+- The main figures use in-range pairs. `outside_*` includes range
+  violations on original or edited inputs and keeps matched trios together.
+  `elevated_*` separately reports joint NPK extrapolation at each maximum
+  plus 10% of its training span. Figure 24 marks this comparison separately.
+  `range_groups` reports counts and means. Physically invalid edits are
+  retained without scores. In-range combinations can still be unfamiliar
+  to the model. These comparisons cannot establish biological responses,
+  fertiliser requirements or field water savings.
 
 ## Batch 2 workbook settings
 

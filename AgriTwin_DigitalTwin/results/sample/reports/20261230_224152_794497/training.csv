@@ -1,0 +1,5 @@
+timestep,episode_reward,scope,seed,rolling_mean_50,policy_run
+30,-59.528216,"sample-data, simulation-based",0,-59.528216,smoke_20261230_215705_095432
+60,-52.084158,"sample-data, simulation-based",0,-55.806187,smoke_20261230_215705_095432
+30,-56.571587,"sample-data, simulation-based",1,-56.571587,smoke_20261230_215705_095432
+60,-50.756342,"sample-data, simulation-based",1,-53.6639645,smoke_20261230_215705_095432

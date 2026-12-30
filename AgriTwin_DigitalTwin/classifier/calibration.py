@@ -39,14 +39,19 @@ def load_calibrator(training, model):
         return bundle["calibrators"]
 
     raw = held_out_probabilities(training, model.classes_)
-    calibrators = []
-    for i, label in enumerate(model.classes_):
-        # Fit one sigmoid on each class probability, then normalize at inference.
-        sigmoid = LogisticRegression(alpha=0.0)
-        sigmoid.fit(raw[:, [i]], training[TARGET] == label)
-        calibrators.append(sigmoid)
+    calibrators = fit_sigmoids(raw, training[TARGET], model.classes_)
     with path.open("xb") as stream:
         joblib.dump(dict(metadata=metadata, calibrators=calibrators), stream)
+    return calibrators
+
+
+def fit_sigmoids(raw, targets, classes):
+    calibrators = []
+    for i, label in enumerate(classes):
+        # Fit one sigmoid on each class probability, then normalize at inference.
+        sigmoid = LogisticRegression(alpha=0.0)
+        sigmoid.fit(raw[:, [i]], targets == label)
+        calibrators.append(sigmoid)
     return calibrators
 
 

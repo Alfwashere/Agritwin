@@ -1,0 +1,9 @@
+held_out_farm,train_rows,test_rows,selected_depths,seed,scope
+FARM-01,156,24,"{""random_forest"": null, ""gradient_boosting"": 2}",42,"sample-data, simulation-based"
+FARM-02,157,23,"{""random_forest"": null, ""gradient_boosting"": 2}",42,"sample-data, simulation-based"
+FARM-03,162,18,"{""random_forest"": 5, ""gradient_boosting"": 2}",42,"sample-data, simulation-based"
+FARM-04,155,25,"{""random_forest"": null, ""gradient_boosting"": 2}",42,"sample-data, simulation-based"
+FARM-05,156,24,"{""random_forest"": null, ""gradient_boosting"": 2}",42,"sample-data, simulation-based"
+FARM-06,158,22,"{""random_forest"": 5, ""gradient_boosting"": 2}",42,"sample-data, simulation-based"
+FARM-07,159,21,"{""random_forest"": null, ""gradient_boosting"": 2}",42,"sample-data, simulation-based"
+FARM-08,157,23,"{""random_forest"": 5, ""gradient_boosting"": 2}",42,"sample-data, simulation-based"

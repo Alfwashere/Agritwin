@@ -368,3 +368,73 @@ labels the smoke fallback. Smoke actions only exercise the software.
 Starting storage defaults to 30 mm and effective rain defaults to total
 rain when omitted. The moisture conversion and hypothetical difference
 remain unvalidated. Synthetic-label sensitivity cannot establish causes.
+
+## Batch 9 | Phases 9 and 10 | Research results and nutrient sensitivity
+
+### Files changed
+
+Extended the in-progress Batch 9 files under AgriTwin_DigitalTwin. These
+include main.py, config.py, classifier/calibration.py, ppo/report.py,
+experiments/held_out.py, experiments/metrics.py, experiments/figures.py,
+experiments/paper.py and tests/test_paper.py. Updated README.md and this
+log. Generated results/sample/reports/20261230_224152_794497/ with 37 CSV
+tables, metrics.json, metrics.xlsx and 25 numbered PNGs. No models or
+results/legacy files changed.
+
+### Commands and outcomes
+
+* Get-Content, Get-ChildItem, git status --short and git diff inspected the
+  specification, existing implementation and saved artifacts. Get-Process
+  and Get-Date checked progress. An optional Get-CimInstance processor
+  query was denied. Environment.ProcessorCount was available. git diff
+  --check passed with Windows line-ending notices.
+* From AgriTwin_DigitalTwin, `../.venv/Scripts/python.exe -B main.py results`
+  completed on the sample workbook. All eight held-out folds reproduced
+  the saved RF, GB and soft-vote labels. Inner grouped probabilities at
+  each fold's saved settings supplied its calibration. Exact raw SHAP
+  used the same fold training background across comparisons.
+* From the repository root, `.venv/Scripts/python.exe -B -m pytest -q
+  AgriTwin_DigitalTwin/tests/test_paper.py --tb=short` passed three tests.
+  Updated the deprecated Excel reader call and added a grouping test.
+  `.venv/Scripts/python.exe -B -m pytest -q --tb=short` passed all 74 tests.
+* Inline virtual-environment Python ran the water and PPO evaluations,
+  checked all folds' settings and NPK constraints, opened the CSV, JSON
+  and Excel exports and verified table names, row counts, scope and
+  unavailable physical metrics. Checked the fold grids, probability
+  sums, selected sensitivity means, paired groups and agreement with
+  Phase 6 policy means. Inspected figure previews and ran
+  experiments.figures.render on the exported JSON after spacing and tick
+  changes. Repeated the checks and verified all 25 PNGs at approximately
+  320 DPI. The full suite preceded these final figure layout adjustments.
+
+### Sample-data, simulation-based findings
+
+The existing config fixed training percentiles 0, 25, 50, 75 and 100
+before this run. Joint NPK uses the fold's 75th percentiles and irrigation
+uses 10 mm. All three comparisons reuse the observation's weather, model
+and SHAP seeds and a deterministic paired water simulation. Among 180
+records, 170 were in range and 10 had original inputs outside the training
+ranges. The 180 elevated NPK edits are separate extrapolations. On the
+170 in-range pairs the calibrated class changed on 24 irrigation-only,
+5 nutrient-only and 26 combined edits. For potassium, the three middle
+grid positions changed no calibrated classes. The calibrated mean High
+probability change for NPK alone was about -0.068 percentage points,
+compared with +0.244 raw. The curves retain changes of direction.
+
+### Not tested
+
+No institutional workbook, independent field measurements or full
+five-seed PPO run was available. The full results command was run once.
+Additional input guards added during that run were checked separately
+against all eight folds and through the small report test.
+
+### Open problems
+
+Only Phase 6 smoke policies were available, with two seeds, 64 training
+steps each and five evaluation episodes per policy. One episode per
+weather regime leaves within-regime episode SD unavailable. Neither
+convergence nor field performance is established. Independent physical
+validation and field savings are marked not available. The labels are
+synthetic and moisture transfer is hypothetical. Sensitivity describes
+model behavior only. Exact SHAP made the full command take about 12
+minutes on this machine.

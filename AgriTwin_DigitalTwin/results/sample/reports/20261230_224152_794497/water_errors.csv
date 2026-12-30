@@ -1,0 +1,11 @@
+validation,quantity,mae_mm,rmse_mm,max_abs_mm,bias_mm,scope
+internal replay consistency,err_storage,0.0005625000000002878,0.002371708245126749,0.010000000000005116,0.0001875000000000071,"sample-data, simulation-based"
+independent physical validation,err_storage,not available,not available,not available,not available,"sample-data, simulation-based"
+internal replay consistency,err_drain,0.0012968750000000196,0.0021039397567421056,0.007000000000002338,-7.812500000024583e-05,"sample-data, simulation-based"
+independent physical validation,err_drain,not available,not available,not available,not available,"sample-data, simulation-based"
+internal replay consistency,err_et,0.0026025875000000058,0.00354346029106791,0.011803999999999926,-4.2431250000055096e-05,"sample-data, simulation-based"
+independent physical validation,err_et,not available,not available,not available,not available,"sample-data, simulation-based"
+internal replay consistency,legacy_residual,5.061265625,7.7681026714418815,21.807500000000005,5.061265625,"sample-data, simulation-based"
+independent physical validation,legacy_residual,not available,not available,not available,not available,"sample-data, simulation-based"
+internal replay consistency,physical_residual,1.4210854715202005e-15,3.1776437161565094e-15,7.105427357601002e-15,-3.552713678800501e-16,"sample-data, simulation-based"
+independent physical validation,physical_residual,not available,not available,not available,not available,"sample-data, simulation-based"

@@ -1,0 +1,3 @@
+seed,episodes,window,early_mean,late_mean,difference,convergence_established,scope,policy_run
+0,2,1,-59.528216,-52.084158,7.444057999999998,not available,"sample-data, simulation-based",smoke_20261230_215705_095432
+1,2,1,-56.571587,-50.756342,5.815245000000004,not available,"sample-data, simulation-based",smoke_20261230_215705_095432

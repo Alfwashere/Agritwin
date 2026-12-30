@@ -21,3 +21,12 @@ RESULTS, MODELS = output_dirs(SOURCE)
 # Optional institution-supplied inclusive (lower, upper) bounds by soil
 # feature name in workbook units. Used only for descriptive warnings.
 SOIL_REFERENCE_RANGES = {}
+
+# Phase 9 protocol, fixed before computing held-out sensitivity.
+# Positions are empirical quantiles of each outer fold's training rows only.
+SWEEP_QUANTILES = (0.0, 0.25, 0.5, 0.75, 1.0)
+NPK_QUANTILE = 0.75
+ELEVATED_SPAN = 0.10  # extrapolation beyond the fold maximum, reported separately
+SENSITIVITY_IRRIGATION_MM = 10.0
+SENSITIVITY_SEED = 42
+RELIABILITY_BINS = 10

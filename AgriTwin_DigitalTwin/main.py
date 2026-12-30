@@ -18,6 +18,7 @@ elif cmd == "whatif":
     from digital_twin.whatif import main
     main(sys.argv[2:])
 elif cmd == "results":
-    from experiments.generate_results import main; main()
+    from experiments.paper import main
+    main()
 else:
     print(__doc__)

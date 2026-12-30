@@ -1,0 +1,10 @@
+check,passed,scope
+"no rain, no irrigation -> storage falls",True,"sample-data, simulation-based"
+rain raises storage,True,"sample-data, simulation-based"
+irrigation raises storage,True,"sample-data, simulation-based"
+higher ET lowers storage,True,"sample-data, simulation-based"
+cap: storage never exceeds s_max,True,"sample-data, simulation-based"
+overflow produces drainage,True,"sample-data, simulation-based"
+no drainage below capacity,True,"sample-data, simulation-based"
+storage never negative,True,"sample-data, simulation-based"
+identical seeded repeat,True,"sample-data, simulation-based"
