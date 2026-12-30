@@ -6,12 +6,19 @@ from numbers import Real
 
 import pandas as pd
 
+import config
 from classifier import FEATURES, features
+from classifier.calibration import calibrate, load_calibrator
+from classifier.explainability import explain
 from classifier.predict import load_ensemble
 from dataset import load_dataset
 from .nutrients import NPK, SOIL_FIELDS, NutrientState
 from .soil_water_model import (ACTION_MM, SoilWaterParams, evapotranspiration,
                                storage_to_moisture, transition)
+
+INTERPRETATION = ("Model sensitivity on synthetic sample labels. "
+                  "No physical nutrient dynamics or causal effects are inferred.")
+ADVICE = "Confirm with a soil test and a qualified agricultural adviser."
 
 
 def paired_moisture(observed, irrigation_mm, params, s0):
@@ -63,6 +70,7 @@ class WhatIf:
         if self.training.attrs["source"] != "sample":
             raise ValueError("whatif requires the sample workbook and sample ensemble")
         self.model, meta = load_ensemble(self.training)
+        self.calibrators = load_calibrator(self.training, self.model)
         self.scope = meta["scope"]
         self.reference = features(self.training)
         self.minimum = self.reference.min()
@@ -105,27 +113,68 @@ class WhatIf:
             ))
 
         result = pd.DataFrame(rows).set_index("scenario")
+        result["interpretation"] = INTERPRETATION
+        result["advice"] = ADVICE
+        self._describe(result)
         self._score(result)
         return result.drop(columns="soil_moisture_pct")
+
+    def _describe(self, result):
+        """Descriptive percentile is the percentage of sample values at or below the input."""
+        for field in FEATURES:
+            sample = self.reference[field].dropna()
+            result[f"percentile_{field}"] = result[field].map(lambda v: 100 * sample.le(v).mean())
+
+        warnings = {name: [] for name in result.index}
+        for field, bounds in config.SOIL_REFERENCE_RANGES.items():
+            low, high = bounds
+            if field not in SOIL_FIELDS or not (isfinite(low) and isfinite(high) and low <= high):
+                raise ValueError(f"Invalid institution reference range for {field}")
+            for name, value in result[field].items():
+                if value < low:
+                    warnings[name].append(f"{field} below {low}")
+                elif value > high:
+                    warnings[name].append(f"{field} above {high}")
+        result["reference_warning"] = [", ".join(items) for items in warnings.values()]
 
     def _score(self, result):
         """Keep invalid estimates for review and leave their scores missing."""
         valid = ~result.moisture_out_of_bounds
-        result["prediction"] = pd.NA
-        probabilities = pd.DataFrame(index=result.index, columns=self.model.classes_, dtype=float)
+        raw = pd.DataFrame(index=result.index, columns=self.model.classes_, dtype=float)
+        calibrated = raw.copy()
         if valid.any():
             x = features(result.loc[valid])
-            probabilities.loc[valid] = self.model.predict_proba(x)
-            result.loc[valid, "prediction"] = probabilities.loc[valid].idxmax(axis=1)
-        for label in self.model.classes_:
-            result[f"probability_{label}"] = probabilities[label]
-            baseline = probabilities.at["original", label]
-            result[f"delta_{label}_pp"] = 100 * (probabilities[label] - baseline)
+            scores = self.model.predict_proba(x)
+            raw.loc[valid] = scores
+            calibrated.loc[valid] = calibrate(self.calibrators, scores)
+        for prefix, probabilities in (("", raw), ("calibrated_", calibrated)):
+            prediction = prefix + "prediction"
+            result[prediction] = pd.NA
+            if valid.any():
+                result.loc[valid, prediction] = probabilities.loc[valid].idxmax(axis=1)
+            for label in self.model.classes_:
+                result[f"{prefix}probability_{label}"] = probabilities[label]
+                baseline = probabilities.at["original", label]
+                result[f"{prefix}delta_{label}_pp"] = 100 * (probabilities[label] - baseline)
+
+        # Use one class and one seeded background even if the predicted class changes.
+        result["shap_class"] = result.at["original", "prediction"]
+        result["shap_base"] = float("nan")
+        for field in FEATURES:
+            result[f"shap_{field}"] = float("nan")
+        if valid.at["original"]:
+            label = result.at["original", "prediction"]
+            j = list(self.model.classes_).index(label)
+            values, _ = explain(self.model, self.training, x)
+            result.loc[valid, "shap_base"] = values.base_values[:, j]
+            for i, field in enumerate(FEATURES):
+                result.loc[valid, f"shap_{field}"] = values.values[:, i, j]
 
 
 def print_comparison(record_id, result):
     original = result.loc["original"]
     print(f"{original.scope} | {record_id} | one physical step")
+    print(INTERPRETATION)
     print(f"Start {original.initial_storage_mm:g} mm | {original.temperature_c:g} C | "
           f"RH {original.relative_humidity_pct:g}% | rain {original.rainfall_mm:g} mm")
     print(f"Measured moisture {original.measured_moisture_pct:g}% | "
@@ -135,15 +184,33 @@ def print_comparison(record_id, result):
                     soil_ph="pH", irrigation_mm="Water mm", simulated_moisture_pct="Simulated %",
                     hypothetical_moisture_pct="Hypothetical %")
     print(result[list(headings)].rename(columns=headings).to_string(float_format="{:.3f}".format))
-    print("\nStress prediction and change in uncalibrated RF-GB probabilities vs original (pp)")
-    changes = result.filter(regex="^delta_").rename(columns=lambda k: k[6:-3])
-    changes.insert(0, "prediction", result.prediction)
-    print(changes.to_string(float_format="{:+.3f}".format, na_rep="--"))
+    for prefix, title in (("", "Raw RF-GB"), ("calibrated_", "Calibrated")):
+        print(f"\n{title} probabilities (%) and changes vs original (percentage points)")
+        table = pd.DataFrame({"Prediction": result[prefix + "prediction"]})
+        for label in ("Low", "Moderate", "High"):
+            table[label] = 100 * result[f"{prefix}probability_{label}"]
+            table[f"d{label}"] = result[f"{prefix}delta_{label}_pp"]
+        print(table.to_string(float_format="{:.3f}".format, na_rep="--"))
+
+    print("\nSample percentiles (descriptive only, percentage at or below each input)")
+    names = {**headings, "temperature_c": "Temp", "relative_humidity_pct": "RH",
+             "rainfall_mm": "Rain", "soil_moisture_pct": "Moisture"}
+    ranks = {names[k]: result[f"percentile_{k}"] for k in FEATURES}
+    print(pd.DataFrame(ranks).to_string(float_format="{:.1f}".format))
+    if pd.notna(original.shap_class):
+        print(f"\nSHAP for raw RF-GB {original.shap_class} stress only (percentage points)")
+        soil = {names[k]: 100 * result[f"shap_{k}"] for k in SOIL_FIELDS}
+        print(pd.DataFrame(soil).to_string(float_format="{:+.3f}".format, na_rep="--"))
+    else:
+        print("SHAP unavailable because the original has no valid prediction.")
     for name, row in result.iterrows():
         if row.moisture_out_of_bounds:
             print(f"{name} | moisture out of bounds, prediction withheld")
         if row.outside_training_range:
             print(f"{name} | outside training range | {row.outside_training_range}")
+        if row.reference_warning:
+            print(f"{name} | institution reference | {row.reference_warning}")
+    print(ADVICE)
 
 
 def main(argv=None):

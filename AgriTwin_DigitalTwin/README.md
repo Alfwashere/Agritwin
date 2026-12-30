@@ -173,3 +173,36 @@ without agronomic validation. With default bounds 0 to 60 mm this gives
 reported observation only. The sample-derived ET rule and drainage
 fraction also require independent calibration. All bundled comparisons
 are sample-data and simulation-based.
+
+## Soil what-if comparisons
+
+Run `python main.py whatif --record-id AGT-0138` from this directory.
+All results describe sample-data, simulation-based model sensitivity on
+synthetic labels. They cannot demonstrate physical nutrient dynamics or
+cause and effect. Confirm with a soil test and a qualified agricultural adviser.
+
+Each table starts with the original observation. The probability tables
+report percentages and changes from that row in percentage points.
+`WhatIf.compare` returns raw `probability_<class>` and
+`calibrated_probability_<class>` as fractions. Both `delta_<class>_pp`
+and `calibrated_delta_<class>_pp` are in percentage points.
+
+The available project history contains no Batch 4 calibration method.
+The fallback fits a sigmoid per class to leave-one-farm-out RF-GB
+probabilities and normalizes the three scores. Each temporary ensemble
+uses only the remaining farms for tuning and fitting. The separate
+`soft_voting_calibrator.joblib` records class order and workbook and
+model hashes. Calibration quality on independent farms remains unknown.
+
+SHAP explains the original raw winning class throughout. The CLI shows
+the four soil contributions in percentage points. In Python, add
+`shap_base` and all eight `shap_<feature>` values to recover the raw
+class probability. Rows with invalid moisture have no scores. An invalid
+original prevents comparisons and SHAP class selection.
+
+Percentiles are descriptive only and count sample values at or below each
+classifier input. Training-range warnings are separate from optional
+institutional comparisons. Leave `config.SOIL_REFERENCE_RANGES` empty
+unless an institution provides inclusive (lower, upper) bounds keyed by
+`nitrogen_mg_kg`, `phosphorus_mg_kg`, `potassium_mg_kg` or `soil_ph`.
+These bounds only affect warnings.

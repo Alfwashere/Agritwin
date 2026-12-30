@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import config
 from classifier import FEATURES, features
 from dataset import load_rl_data
 from digital_twin import whatif
@@ -104,6 +105,8 @@ def test_invalid_estimate_retained_and_unscored(analysis, observation, measured,
     assert invalid.hypothetical_moisture_pct.gt(limits[1]).all()
     assert invalid.moisture_out_of_bounds.all()
     assert invalid.prediction.isna().all() and invalid.probability_Low.isna().all()
+    assert invalid.calibrated_probability_Low.isna().all()
+    assert invalid.shap_soil_ph.isna().all()
     assert pd.notna(rows.at["original", "prediction"])
 
 
@@ -148,6 +151,44 @@ def test_command_for_one_record(capsys):
     assert "irrigation_only | moisture out of bounds" in output
     assert "nutrient_only | outside training range | nitrogen_mg_kg" in output
     assert "unvalidated estimate" in output
+    assert "Calibrated probabilities" in output and "SHAP for raw RF-GB" in output
+    assert "qualified agricultural adviser" in output
+
+
+def test_probabilities_and_fixed_class_shap(analysis):
+    observation = analysis.training.set_index("record_id").loc["AGT-0138"]
+    rows = analysis.compare(observation)
+    assert rows.prediction.nunique() > 1
+    for prefix in ("", "calibrated_"):
+        probs = rows[[f"{prefix}probability_{c}" for c in analysis.model.classes_]]
+        assert probs.ge(0).all().all() and probs.le(1).all().all()
+        np.testing.assert_allclose(probs.sum(axis=1), 1)
+        changes = rows[[f"{prefix}delta_{c}_pp" for c in analysis.model.classes_]]
+        np.testing.assert_allclose(changes, 100 * (probs - probs.loc["original"]))
+
+    label = rows.at["original", "prediction"]
+    assert rows.shap_class.eq(label).all()
+    contributions = rows[[f"shap_{field}" for field in FEATURES]]
+    assert contributions.notna().all().all()
+    np.testing.assert_allclose(rows.shap_base + contributions.sum(axis=1),
+                               rows[f"probability_{label}"], rtol=0, atol=1e-8)
+
+
+def test_descriptive_percentiles_and_optional_ranges(analysis, observation, monkeypatch):
+    monkeypatch.setattr(config, "SOIL_REFERENCE_RANGES", {})
+    rows = analysis.compare(observation)
+    assert rows.reference_warning.eq("").all()
+    for field in SOIL_FIELDS:
+        expected = 100 * analysis.reference[field].le(observation[field]).mean()
+        assert rows.at["original", f"percentile_{field}"] == pytest.approx(expected)
+    assert rows.at["elevated_concentrations", "percentile_nitrogen_mg_kg"] == 100
+    n = observation["nitrogen_mg_kg"]
+    monkeypatch.setattr(config, "SOIL_REFERENCE_RANGES", {"nitrogen_mg_kg": (n, n)})
+    checked = rows.assign(soil_moisture_pct=rows.hypothetical_moisture_pct)
+    analysis._describe(checked)
+    assert checked.at["original", "reference_warning"] == ""
+    assert "above" in checked.at["nitrogen_up", "reference_warning"]
+    assert "below" in checked.at["nitrogen_down", "reference_warning"]
 
 
 @pytest.mark.parametrize("changes", [

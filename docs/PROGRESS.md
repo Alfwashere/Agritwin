@@ -240,3 +240,44 @@ rain and the existing root-zone conversion. The hypothetical moisture
 transfer remains unvalidated. Sample labels are synthetic, probabilities
 are uncalibrated and individual feature ranges cannot detect every unseen
 combination. Scenario differences cannot establish nutrient response.
+
+## Batch 6B-2 | Phase 5B nutrient scenario results
+
+### Files changed
+
+Under AgriTwin_DigitalTwin/ added classifier/calibration.py and
+models/sample/classifier/soft_voting_calibrator.joblib. Updated config.py,
+digital_twin/whatif.py, tests/test_whatif.py, README.md and this log.
+Existing models and legacy results remain unchanged.
+
+### Commands and outcomes
+
+* Get-Content, Get-ChildItem, rg, git log --all, git status --short and
+  git diff --check inspected prior work and changes. No Batch 4 method
+  or fitted calibrator was present. The saved fold CSV contains labels only.
+  The diff check passed with line-ending notices.
+* Inline virtual-environment Python fitted three normalized one-vs-rest
+  sigmoids on 180 training predictions from eight held-out farms. Temporary
+  RF-GB fits used inner grouped tuning. The first run warned about deprecated
+  C=inf. After switching to equivalent alpha=0, a fresh fit in a temporary
+  directory reproduced all 540 calibrated probabilities exactly.
+* `python AgriTwin_DigitalTwin/main.py whatif --record-id AGT-0138`
+  printed both probability tables, changes, descriptive percentiles and
+  soil contributions. The raw class changed from High to Moderate under
+  irrigation alone. SHAP stayed on raw High. All results represent
+  sample-data, simulation-based model sensitivity on synthetic labels.
+* `python -B -m pytest -q --tb=short` passed 52 tests, including sums,
+  changes, fixed-class SHAP reconstruction, missing scores and empty
+  and populated institutional reference ranges.
+
+### Not tested
+
+No independent farm calibration evaluation, external institutional ranges,
+field measurements or physical validation.
+
+### Open problems
+
+The sigmoid fallback cannot be confirmed as the missing Batch 4 method.
+Reproducibility does not establish improved calibration. Sample percentiles
+are descriptive only. SHAP explains raw model sensitivity and cannot
+establish physical nutrient dynamics or cause and effect.

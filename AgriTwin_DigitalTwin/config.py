@@ -17,3 +17,7 @@ def output_dirs(source):
 
 
 RESULTS, MODELS = output_dirs(SOURCE)
+
+# Optional institution-supplied inclusive (lower, upper) bounds by soil
+# feature name in workbook units. Used only for descriptive warnings.
+SOIL_REFERENCE_RANGES = {}
